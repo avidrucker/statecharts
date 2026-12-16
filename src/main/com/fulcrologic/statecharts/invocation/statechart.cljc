@@ -14,6 +14,21 @@
     [com.fulcrologic.statecharts.promise :as p]
     [taoensso.timbre :as log]))
 
+(defn- running? [wmem] (and (some? wmem) (not (false? (::sc/running? wmem)))))
+
+(defn- other-owner
+  "Invoke ids double as session ids, so two sessions that invoke a chart with the same explicit id compete for one child
+   session. Returns the id of the session that started the running child `child-session-id`, if that is a session other
+   than the one of `env` and still running itself. Returns nil if `env` may use the child."
+  [{::sc/keys [working-memory-store] :as env} child-session-id]
+  (let [wmem  (sp/get-working-memory working-memory-store env child-session-id)
+        owner (::sc/parent-session-id wmem)]
+    (when (and (running? wmem)
+            (some? owner)
+            (not= owner (env/session-id env))
+            (running? (sp/get-working-memory working-memory-store env owner)))
+      owner)))
+
 (defrecord StatechartInvocationProcessor [active-invocations]
   sp/InvocationProcessor
   (supports-invocation-type? [this typ]
@@ -27,17 +42,28 @@
     (log/debug "Start invocation" invokeid src params)
     (let [source-session-id (env/session-id env)
           child-session-id  invokeid
-          statechart        (sp/get-statechart statechart-registry src)]
-      (if-not statechart
+          statechart        (sp/get-statechart statechart-registry src)
+          fail!             (fn [message]
+                              (sp/send! event-queue env {:target            source-session-id
+                                                         :sendid            child-session-id
+                                                         :source-session-id child-session-id
+                                                         :event             :error.platform
+                                                         :data              {:message message
+                                                                             :target  src}})
+                              false)
+          owner             (when statechart (other-owner env child-session-id))]
+      (cond
+        (not statechart)
         (do
           (log/error "Invocation failed. No statechart found for src:" src)
-          (sp/send! event-queue env {:target            source-session-id
-                                     :sendid            child-session-id
-                                     :source-session-id child-session-id
-                                     :event             :error.platform
-                                     :data              {:message "Could not invoke child chart. Not registered."
-                                                         :target  src}})
-          false)
+          (fail! "Could not invoke child chart. Not registered."))
+
+        owner
+        (do
+          (log/error "Invocation failed. Session" owner "is running a child with the same invoke id:" invokeid)
+          (fail! "Could not invoke child chart. Its invoke id is in use by another session."))
+
+        :else
         (let [result (sp/start! processor env src {::sc/invocation-data         (or params {})
                                                     ::sc/session-id              child-session-id
                                                     ::sc/parent-session-id       source-session-id
@@ -52,7 +78,7 @@
     (log/debug "Stop invocation" invokeid)
     (let [child-session-id invokeid
           wmem             (sp/get-working-memory working-memory-store env child-session-id)]
-      (when wmem
+      (when (and wmem (not (other-owner env child-session-id)))
         (let [result (sp/exit! processor env wmem true)
               clean! (fn [_] (sp/delete-working-memory! working-memory-store env child-session-id))]
           (if (p/promise? result)
@@ -63,13 +89,13 @@
     (log/debug "Forward event " invokeid event)
     (let [source-session-id (env/session-id env)
           child-session-id  invokeid]
-      (when event-queue
+      (when (and event-queue (not (other-owner env child-session-id)))
         (log/debug "sending event on event queue to" child-session-id)
         (sp/send! event-queue env {:target            child-session-id
                                    :type              (or type ::sc/chart)
                                    :sendid            child-session-id
                                    :source-session-id source-session-id
-                                   :data              (or (:data event) {})
+                                   :data              (if (nil? (:data event)) {} (:data event))
                                    :event             (:name event)}))
       true)))
 

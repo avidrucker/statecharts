@@ -7,8 +7,8 @@
 
   This queue DOES NOT support communication with any other kind of system. Only other statecharts with session ids.
 
-  There is a helper `(next-event-time session-id q)` that will tell you when the next delayed event will be visible
-  (as an inst) for a given session id.
+  There is a helper `(next-event-time q session-id)` that will tell you when the next event will be visible
+  (in ms since the epoch) for a given session id.
 
   This allows you to implement your delivery mechanism in concert with your overall system.
 
@@ -33,6 +33,18 @@
     (= type ::sc/chart)
     (= type :statechart)))
 
+(defn- sender
+  "The id of the session that sent the queued `event`."
+  [{::sc/keys [source-session-id] :keys [target]}]
+  (if (nil? source-session-id) target source-session-id))
+
+(defn- remove-events!
+  "Removes the events that match `pred` from the queues of all sessions."
+  [session-queues pred]
+  (swap! session-queues
+    (fn [queues]
+      (reduce-kv (fn [m sid q] (assoc m sid (into [] (remove pred) q))) queues queues))))
+
 (defrecord ManuallyPolledQueue [session-queues]
   sp/EventQueue
   (send! [_ _env {:keys [event data type target source-session-id send-id invoke-id delay
@@ -40,12 +52,13 @@
     (if (and (supported-type? type) (or target source-session-id))
       (let [target (or target source-session-id)
             now    (now-ms)
-            tm     (if delay (+ now delay) (dec now))
+            ;; "No delay" and a delay of 0 must give the same time, or sorting by it would reorder them.
+            tm     (if (and delay (not (zero? delay))) (+ now delay) (dec now))
             event  (with-meta
                      (evts/new-event (cond-> {:name   event
                                               :type   (or type ::sc/chart)
                                               :target target
-                                              :data   (or data {})}
+                                              :data   (if (nil? data) {} data)}
                                        source-session-id (assoc ::sc/source-session-id source-session-id)
                                        ;; W3C §5.10.1: :origin is a routable target identifying the sender;
                                        ;; for chart-to-chart sends we use the source session id.
@@ -60,12 +73,9 @@
         true)
       false))
   (cancel! [_ _env session-id send-id]
-    (swap! session-queues update session-id
-      (fn [q]
-        (vec
-          (remove
-            (fn [{event-send-id ::sc/send-id}] (= send-id event-send-id))
-            q)))))
+    (when (some? send-id)
+      (remove-events! session-queues
+        (fn [event] (and (= send-id (::sc/send-id event)) (= session-id (sender event)))))))
   (receive-events! [this env handler]
     ;; Run the events whose delivery time is before "now" for all sessions registered
     (doseq [sid (keys @session-queues)]
@@ -77,9 +87,10 @@
       (doseq [sid (keys @session-queues)]
         (sp/receive-events! this env handler (assoc options :session-id sid)))
       (let [cutoff  (now-ms)
-            to-send (filterv
-                      (fn [evt] (<= (::delivery-time (meta evt)) cutoff))
-                      (get @session-queues session-id))]
+            ;; The sort is stable: events due at the same time keep the order they were sent in.
+            to-send (->> (get @session-queues session-id)
+                      (filterv (fn [evt] (<= (::delivery-time (meta evt)) cutoff)))
+                      (sort-by (comp ::delivery-time meta)))]
         (doseq [event to-send
                 :while (not (and session-busy? (session-busy? session-id)))
                 :let [[old _] (swap-vals! session-queues update session-id
@@ -89,17 +100,21 @@
             (handler env event)
             ;; W3C SCXML: event handler errors must not crash the event loop.
             (catch #?(:clj Throwable :cljs :default) e
-              (log/error e "Event handler threw an exception"))))))))
+              (log/error e "Event handler threw an exception")))))))
+  sp/DelayedEventDiscard
+  (discard-delayed-events! [_ _env session-id]
+    (let [now (now-ms)]
+      (remove-events! session-queues
+        (fn [event] (and (= session-id (sender event)) (< now (::delivery-time (meta event)))))))))
 
 (defn new-queue []
   (->ManuallyPolledQueue (atom {})))
 
 (defn next-event-time
-  "Returns the time in ms since the epoch of the time of the next delayed event. Returns nil if there are currently
-   none."
+  "Returns the time (in ms since the epoch) at which the next event for `session-id` is due. Returns nil if none is
+   queued."
   [event-queue session-id]
-  (-> event-queue
-    (get [:session-queues session-id])
-    (first)
-    meta
-    ::delivery-time))
+  (some->> (get @(:session-queues event-queue) session-id)
+    (map (comp ::delivery-time meta))
+    (seq)
+    (apply min)))

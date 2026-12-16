@@ -16,6 +16,8 @@ Manages external event delivery between sessions. Protocol-based.
 - `send` element supports `delay`/`delayexpr` attributes
 - Delayed events stored with target timestamp: `(+ now delay)`
 - Non-delayed events use `(dec now)` to be immediately available (magic number, undocumented)
+- Due events are delivered in order of that timestamp, so a delay of 0 must get the same one as no delay
+- `DelayedEventDiscard` (optional protocol) drops what a session sent with a delay once it ends (W3C §6.2.3)
 
 ## Inter-Session Communication
 Events routed by session-id. Cross-chart communication uses `send` with target session.

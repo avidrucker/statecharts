@@ -111,6 +111,28 @@
 ;; Core helper functions — adapted for async
 ;; =============================================================================
 
+(def ^:private max-eventless-iterations
+  "Safety limit on the microsteps taken for one external event, to prevent infinite cycling in misconfigured charts."
+  1000)
+
+(defn- with-microstep-counter
+  "Returns `env` with a counter of the microsteps taken for the current external event, unless it has one."
+  [env]
+  (cond-> env
+    (nil? (::microsteps env)) (assoc ::microsteps (volatile! 0))))
+
+(defn- microstep-allowed?
+  "Counts a microstep. Returns false (and logs) once `max-eventless-iterations` of them were taken for one external
+   event."
+  [{::keys [microsteps]}]
+  (or (<= (vswap! microsteps inc) max-eventless-iterations)
+    (do
+      (log/error "Eventless transition loop exceeded" max-eventless-iterations
+        "iterations. Possible infinite loop in chart. Breaking.")
+      false)))
+
+(defn- microsteps-exhausted? [{::keys [microsteps]}] (> @microsteps max-eventless-iterations))
+
 (defn !?
   "Returns `value` if not nil, or runs `expr` and returns that as the value. Returns nil if both are nil.
    The result may be a promise if the expression is async."
@@ -395,7 +417,7 @@
 
 (defmethod execute-element-content! :raise [env {:keys [event data]}]
   (log/debug "Raise " event)
-  (if data
+  (if (some? data)
     (let [result (run-expression! (assoc env ::sc/raw-result? true) data)]
       (maybe-then result
         (fn [v] (env/raise env event v))))
@@ -407,6 +429,18 @@
       (fn [v]
         (log/debug "Assign" location " = " v)
         (env/assign! env location v)))))
+
+(defn- raise-no-parent-error!
+  "Queues `error.communication` for a send to the parent of a session that has none (W3C §C.1). In strict mode also
+   throws, to abort the surrounding block (W3C §4.4)."
+  [env send-id]
+  (let [e (ex-info "Cannot send to the parent: this session was not invoked by another" {:send-id send-id})]
+    (log/error e "Send failed")
+    (raise env (evts/new-event (cond-> {:name :error.communication :data {:error e}}
+                                 send-id (assoc :sendid send-id ::sc/send-id send-id))))
+    (some-> (::errors-raised env) (vswap! conj e))
+    (when (::sc/errors-abort-siblings? env) (throw e))
+    true))
 
 (defn- send!
   [{::sc/keys [event-queue
@@ -435,11 +469,17 @@
                        "Computed send event data"
                        (send-data env namelist content))]
         (when idlocation (sp/update! data-model env {:ops [(ops/assign idlocation id-v)]}))
-        (if (= :internal resolved)
+        (cond
+          (= :internal resolved)
           (do
             (env/raise env (evts/new-event (cond-> {:name event-name :data data}
                                              id-v (assoc :sendid id-v ::sc/send-id id-v))))
             true)
+
+          (= [:session nil] resolved)
+          (raise-no-parent-error! env id-v)
+
+          :else
           (let [resolved-target   (second resolved)
                 parent-sid        (env/parent-session-id env)
                 target-is-parent? (and (some? parent-sid)
@@ -548,28 +588,24 @@
               (throw e)))
 
           :else
-          (let [aborted? (volatile! false)
-                handle-err (fn [child-id e]
+          (let [handle-err (fn [child-id e]
                              (raise-execution-error! env e {:type :foreach :node child-id :exception e})
                              (log/error e "Error inside <foreach>")
-                             (when strict? (vreset! aborted? true))
-                             (if strict? ::abort nil))]
+                             ;; W3C §4.6.3: in strict mode the error ends the loop AND the block around it.
+                             (when strict? (throw e)))]
             (do-sequence (map-indexed vector coll)
               (fn [[idx value]]
-                (if @aborted?
-                  ::abort
-                  (do
-                    (when item  (sp/update! data-model env {:ops [(ops/assign item value)]}))
-                    (when index (sp/update! data-model env {:ops [(ops/assign index idx)]}))
-                    (do-sequence children
-                      (fn [child-id]
-                        (let [r (try
-                                  (execute-element-content! env (chart/element statechart child-id))
-                                  (catch #?(:clj Throwable :cljs :default) e
-                                    (handle-err child-id e)))]
-                          (if (p/promise? r)
-                            (p/catch r (fn [e] (handle-err child-id e)))
-                            r))))))))))))))
+                (when item  (sp/update! data-model env {:ops [(ops/assign item value)]}))
+                (when index (sp/update! data-model env {:ops [(ops/assign index idx)]}))
+                (do-sequence children
+                  (fn [child-id]
+                    (let [r (try
+                              (execute-element-content! env (chart/element statechart child-id))
+                              (catch #?(:clj Throwable :cljs :default) e
+                                (handle-err child-id e)))]
+                      (if (p/promise? r)
+                        (p/catch r (fn [e] (handle-err child-id e)))
+                        r))))))))))))
 
 (defn execute!
   "Run the executable content (immediate children) of `s`. May return a promise.
@@ -821,11 +857,18 @@
       (p/catch result (fn [e] {::eval-error e}))
       result)))
 
+(defn- find-processor [{::sc/keys [invocation-processors]} type]
+  (first (filterv #(sp/supports-invocation-type? % type) invocation-processors)))
+
+(defn- constant-type?
+  "True if the type of the `invocation` element doesn't depend on evaluating an expression."
+  [{:keys [type typeexpr]}]
+  (if (nil? type) (nil? typeexpr) (not (fn? type))))
+
 (defn- invocation-details
   "Returns the `invocation` element with its `:type`, `:src`, and matching `:processor` resolved (possibly as a
    promise). If evaluating `typeexpr` or `srcexpr` fails, the element has `::eval-error` set and no `:processor`."
-  [{::sc/keys [statechart
-               invocation-processors] :as env} invocation]
+  [{::sc/keys [statechart] :as env} invocation]
   (let [{:keys [type typeexpr src srcexpr] :as invocation} (chart/element statechart invocation)
         resolved (attempt
                    (fn []
@@ -843,8 +886,29 @@
             (assoc invocation ::eval-error eval-error))
           (assoc invocation
             :type type
+            :constant-type? (constant-type? invocation)
             :src src
-            :processor (first (filterv #(sp/supports-invocation-type? % type) invocation-processors))))))))
+            :processor (find-processor env type)))))))
+
+(defn- active-invocation
+  "Returns `{:keys [id idlocation type processor]}` for an `invocation` that may be active (possibly as a
+   promise). The type is the one the invocation was started with: `typeexpr` may give another answer by now. It is
+   evaluated again only if there is no record of it (e.g. in working memory saved by an older version)."
+  [{::sc/keys [statechart vwmem] :as env} invocation]
+  (let [{:keys [id idlocation type typeexpr]} (chart/element statechart invocation)]
+    (maybe-let [evaluated (or (get-in @vwmem [::sc/invocation-types id])
+                            (attempt (fn [] (!? env type typeexpr))))]
+      (let [error (::eval-error evaluated)
+            type  (if error :statechart (or evaluated :statechart))]
+        (when error
+          (log/error error "Invocation type evaluation failed"))
+        {:id id :idlocation idlocation :type type :processor (find-processor env type)}))))
+
+(defn- remember-type!
+  "Records the `type` that was computed for `invocation`. Does nothing if the type is a constant of the element."
+  [{::sc/keys [vwmem]} {:keys [id constant-type?]} type]
+  (when-not constant-type?
+    (vswap! vwmem assoc-in [::sc/invocation-types id] type)))
 
 (defn- start-invocation!
   [{::sc/keys [statechart
@@ -892,6 +956,7 @@
               ;; A generated id is kept, so the invocation can be stopped, forwarded to and finalized by it.
               (when-not (or explicit-id? idlocation)
                 (vswap! (::sc/vwmem env) assoc-in [::sc/invocation-ids id] invokeid))
+              (remember-type! env invocation type)
               (log/debugf "Starting invocation id = %s, type = %s, src = %s, params = %s"
                 (str invokeid) (str type) (str src) (str params))
               (sp/start-invocation! processor env {:invokeid invokeid
@@ -930,16 +995,21 @@
    `(::sc/errors-abort-siblings? env)` is true, also abort the rest of the block
    (W3C SCXML §4.4); otherwise the remaining nodes still execute."
   [{::sc/keys [statechart] :as env} nodes]
-  (let [strict? (::sc/errors-abort-siblings? env)]
+  (let [strict?    (::sc/errors-abort-siblings? env)
+        handle-err (fn [n e]
+                     (raise-execution-error! env e {:node      n
+                                                    :exception e})
+                     (log/error e "Unexpected execution error")
+                     (if strict? ::abort nil))]
     (do-sequence (vec nodes)
       (fn [n]
-        (try
-          (execute-element-content! env (chart/element statechart n))
-          (catch #?(:clj Throwable :cljs :default) e
-            (raise-execution-error! env e {:node      n
-                                           :exception e})
-            (log/error e "Unexpected execution error")
-            (if strict? ::abort nil)))))))
+        (let [r (try
+                  (execute-element-content! env (chart/element statechart n))
+                  (catch #?(:clj Throwable :cljs :default) e
+                    (handle-err n e)))]
+          (if (p/promise? r)
+            (p/catch r (fn [e] (handle-err n e)))
+            r))))))
 
 ;; =============================================================================
 ;; Invocation stop & forwarding — sync (no expressions involved)
@@ -947,14 +1017,16 @@
 
 (defn- stop-invocation!
   [{::sc/keys [data-model vwmem] :as env} invocation]
-  (let [details (invocation-details env invocation)]
+  (let [details (active-invocation env invocation)]
     (maybe-then details
       (fn [{:keys [type processor id idlocation]}]
         (when processor
           (let [invokeid (if idlocation
                            (sp/get-at data-model env idlocation)
                            (get-in @vwmem [::sc/invocation-ids id] id))]
-            (vswap! vwmem #(cond-> % (::sc/invocation-ids %) (update ::sc/invocation-ids dissoc id)))
+            (vswap! vwmem #(cond-> %
+                          (::sc/invocation-ids %) (update ::sc/invocation-ids dissoc id)
+                          (::sc/invocation-types %) (update ::sc/invocation-types dissoc id)))
             (log/debug "Stopping invocation" invokeid)
             (sp/stop-invocation! processor env {:invokeid invokeid
                                                 :type     type})))))))
@@ -1042,33 +1114,37 @@
 ;; Eventless transitions — the critical loop, async-aware
 ;; =============================================================================
 
+(defn- eventless-step!
+  "Takes the next microstep of the macrostep: eventless transitions if any are enabled, otherwise those of the next
+   internal event. Returns true (possibly as a promise) if there may be more to do."
+  [{::sc/keys [vwmem] :as env}]
+  (if-not (and (::sc/running? @vwmem) (microstep-allowed? env))
+    false
+    (maybe-let [_ (select-eventless-transitions! env)]
+      (let [{::sc/keys [enabled-transitions internal-queue]} @vwmem]
+        (cond
+          (seq enabled-transitions) (maybe-let [_ (microstep! env)] true)
+          (empty? internal-queue) false ; macrostep done
+          :else (let [internal-event (first internal-queue)]
+                  (log/spy :debug internal-event)
+                  (vswap! vwmem update ::sc/internal-queue pop)
+                  (env/assign! env [:ROOT :_event] internal-event)
+                  (maybe-let [_ (select-transitions! env internal-event)
+                              _ (when (seq (::sc/enabled-transitions @vwmem))
+                                  (microstep! env))]
+                    true)))))))
+
 (defn handle-eventless-transitions!
   "Work through eventless transitions. May return a promise."
-  [{::sc/keys [vwmem] :as env}]
-  ((fn step []
-     (if-not (::sc/running? @vwmem)
-       nil
-       (let [sel-result (select-eventless-transitions! env)]
-         (maybe-then sel-result
-           (fn [_]
-             (let [{::sc/keys [enabled-transitions
-                               internal-queue]} @vwmem]
-               (if (empty? enabled-transitions)
-                 (if (empty? internal-queue)
-                   nil ;; macrostep done
-                   (let [internal-event (first internal-queue)]
-                     (log/spy :debug internal-event)
-                     (vswap! vwmem update ::sc/internal-queue pop)
-                     (env/assign! env [:ROOT :_event] internal-event)
-                     (let [sel2 (select-transitions! env internal-event)]
-                       (maybe-then sel2
-                         (fn [_]
-                           (if (seq (::sc/enabled-transitions @vwmem))
-                             (let [ms (microstep! env)]
-                               (maybe-then ms (fn [_] (step))))
-                             (step)))))))
-                 (let [ms (microstep! env)]
-                   (maybe-then ms (fn [_] (step)))))))))))))
+  [env]
+  (let [env (with-microstep-counter env)]
+    ;; Loops, rather than recurs, as long as nothing is async, so a long macrostep can't overflow the stack.
+    (loop []
+      (let [more? (eventless-step! env)]
+        (cond
+          (p/promise? more?) (p/then more? (fn [more?] (when more? (handle-eventless-transitions! env))))
+          more? (recur)
+          :else nil)))))
 
 ;; =============================================================================
 ;; Finalization & external invocation handling
@@ -1083,17 +1159,14 @@
                  statechart)]
     (in-state-context env parent
       (env/assign! env [:ROOT :_event] event)
-      (let [result (when-let [finalize (log/spy :debug "finalizers" (chart/get-children statechart invocation :finalize))]
-                     (do-sequence (vec finalize)
-                       (fn [f]
-                         (execute! (assoc env :_event event) f))))]
-        (maybe-then result
-          (fn [_]
-            (env/delete! env [:ROOT :_event])))))))
+      (when-let [finalize (log/spy :debug "finalizers" (chart/get-children statechart invocation :finalize))]
+        (do-sequence (vec finalize)
+          (fn [f]
+            (execute! (assoc env :_event event) f)))))))
 
 (defn- forward-event!
   [{::sc/keys [data-model vwmem] :as env} invocation event]
-  (let [details (invocation-details env invocation)]
+  (let [details (active-invocation env invocation)]
     (maybe-then details
       (fn [{:keys [type processor id idlocation]}]
         (when processor
@@ -1128,13 +1201,14 @@
    May return a promise."
   ([{::sc/keys [statechart vwmem] :as env} skip-done-event?]
    (let [states-to-exit (log/spy :debug (chart/in-exit-order statechart (::sc/configuration @vwmem)))]
-     (do-sequence (vec states-to-exit)
-       (fn [state]
-         (maybe-let [_ (run-exit-handlers! env state)
-                 _ (cancel-active-invocations! env state)]
-           (vswap! vwmem update ::sc/configuration disj state)
-           (when (and (not skip-done-event?) (chart/final-state? statechart state) (= :ROOT (chart/get-parent statechart state)))
-             (send-done-event! env state)))))))
+     (maybe-let [_ (do-sequence (vec states-to-exit)
+                     (fn [state]
+                       (maybe-let [_ (run-exit-handlers! env state)
+                               _ (cancel-active-invocations! env state)]
+                         (vswap! vwmem update ::sc/configuration disj state)
+                         (when (and (not skip-done-event?) (chart/final-state? statechart state) (= :ROOT (chart/get-parent statechart state)))
+                           (send-done-event! env state)))))]
+       (env/discard-delayed-events! env))))
   ([{::sc/keys [statechart vwmem] :as env}]
    (exit-interpreter! env false)))
 
@@ -1145,14 +1219,17 @@
 (defn before-event!
   "Steps that are run before processing the next event. May return a promise."
   [{::sc/keys [statechart vwmem] :as env}]
-  (let [{::sc/keys [running?]} @vwmem]
+  (let [{::sc/keys [running?]} @vwmem
+        ;; The limit covers the whole event. A limit per macrostep multiplies, because starting invocations may queue
+        ;; internal events that lead to another macrostep.
+        env (with-microstep-counter env)]
     (if running?
       ((fn step []
          (vswap! vwmem assoc ::sc/enabled-transitions (chart/document-ordered-set statechart) ::sc/macrostep-done? false)
          (maybe-let [_ (handle-eventless-transitions! env)]
            (if (-> vwmem deref ::sc/running?)
              (maybe-let [_ (run-invocations! env)]
-               (when (seq (::sc/internal-queue @vwmem))
+               (when (and (seq (::sc/internal-queue @vwmem)) (not (microsteps-exhausted? env)))
                  (step)))
              (exit-interpreter! env)))))
       (exit-interpreter! env))))
@@ -1180,6 +1257,8 @@
         ::sc/statechart statechart
         ;; Exceptions that already produced error.execution during this run (not part of working memory).
         ::errors-raised (volatile! #{})
+        ;; Always new, because the `env` that starts a child has the counter of its parent.
+        ::microsteps (volatile! 0)
         ::sc/vwmem (volatile! (merge
                                 {::sc/session-id         (or session-id (genid "session"))
                                  ::sc/statechart-src     statechart-src
@@ -1212,8 +1291,10 @@
                         (exit-interpreter! env)
                         (do
                           (env/assign! env [:ROOT :_event] event)
-                          (maybe-let [_ (select-transitions! env event)
-                                  _ (handle-external-invocations! env event)
+                          ;; W3C §6.5: finalize runs before transitions are selected, so that conditions see the data
+                          ;; it stored.
+                          (maybe-let [_ (handle-external-invocations! env event)
+                                  _ (select-transitions! env event)
                                   _ (microstep! env)]
                             (before-event! env))))]
       (maybe-then body-result
@@ -1251,7 +1332,9 @@
                             m)))
     (let [init-result
           (let [early-init (when early?
-                             (let [all-data-model-nodes (filterv #(= :data-model (:node-type %)) (vals (::sc/elements-by-id statechart)))]
+                             ;; In document order, since an expression may use data that an earlier data model set.
+                             (let [all-data-model-nodes (filterv #(= :data-model (:node-type %))
+                                                          (map #(chart/element statechart %) (::sc/ids-in-document-order statechart)))]
                                (do-sequence all-data-model-nodes
                                  (fn [n]
                                    (in-state-context env n
@@ -1264,6 +1347,9 @@
                         (sp/update! data-model env {:ops (ops/set-map-ops system-vars)}))
                     _ (when (map? invocation-data)
                         (sp/update! data-model env {:ops (ops/set-map-ops invocation-data)}))
+                    ;; W3C appendix D, `interpret`: the content of the initial transition runs before any state is
+                    ;; entered.
+                    _ (execute-transition-content! env)
                     _ (enter-states! env)
                     _ (before-event! env)]
               (when script
