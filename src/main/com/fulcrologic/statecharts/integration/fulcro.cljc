@@ -314,7 +314,10 @@ Returns the new session-id of the statechart."
                                                                 (impl/statechart-event! app session-id (:name event) (:data event) configuration)
                                                                 (impl/statechart-event! app session-id event {} configuration))))]
                                       (sp/receive-events! real-queue env wrapped-handler
-                                        (assoc options ::mpq/session-busy? #(contains? @busy %))))))
+                                        (assoc options ::mpq/session-busy? #(contains? @busy %)))))
+                                  sp/DelayedEventDiscard
+                                  (discard-delayed-events! [_ env session-id]
+                                    (sp/discard-delayed-events! real-queue env session-id)))
              ex                 (if async?
                                   (alambda/new-execution-model dm instrumented-queue {:explode-event? true})
                                   (lambda/new-execution-model dm instrumented-queue {:explode-event? true}))

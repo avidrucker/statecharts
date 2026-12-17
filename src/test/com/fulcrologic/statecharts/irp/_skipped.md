@@ -43,6 +43,8 @@ Tests 152 and 156 have been ported as real failing tests; see `_library_issues.m
 
 User policy 2026-05-02: inline-invoke is out of scope. The W3C `_parent`/`_invokeid`/`_internal` send-target gaps remain real bugs and stay in `_library_issues.md` (test 189 is `_internal` only — keep).
 
+The rules behind 187, 233 and 234 are covered with registered child charts in `scxml_conformance_spec.cljc`.
+
 - 187 — Child-session termination cancels its pending delayed sends. Requires inline `<invoke><content>` + `#_parent` target + cancellation on session exit. https://www.w3.org/Voice/2013/scxml-irp/187/test187.txml
 - 191 — Child invocation `<send target="#_parent">`. Requires inline `<invoke><content>` + `#_parent` routing. https://www.w3.org/Voice/2013/scxml-irp/191/test191.txml
 - 192 — `<send target="#_<invokeid>">`. Requires inline `<invoke><content>` + `#_invokeid` routing. https://www.w3.org/Voice/2013/scxml-irp/192/test192.txml

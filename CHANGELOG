@@ -1,3 +1,38 @@
+1.4.2
+-----
+
+New:
+
+* `sp/DelayedEventDiscard`, an optional protocol for event queues. The manually polled queue and the Fulcro queue
+  implement it. A custom queue should too, or delayed events outlive the session that sent them.
+
+Bug fixes (sync and async processors, unless noted):
+
+* `finalize` runs before transitions are selected, so conditions see the data it stored (SCXML 6.5).
+* An invocation is stopped and forwarded to by the type it was started with. A `typeexpr` that changed its answer, or a
+  `srcexpr` that threw, used to leave the child running.
+* A delayed event is dropped when the session that sent it ends before it is due (SCXML 6.2.3).
+* Strict mode: an error in a `foreach` also aborts the block around it (SCXML 4.6.3).
+* A send to `:_parent` in a session without a parent queues `error.communication`. It used to deliver the event to the
+  sender.
+* Content on the initial transition of the chart itself runs.
+* Early data models are initialized in document order. The order was arbitrary.
+* The limit of 1000 microsteps covers a whole external event. It could multiply to about 500,000. The async processor had
+  no limit.
+* Async: a rejected promise in the default content of a history node queues `error.execution`. It used to lose the event
+  that was being processed.
+* `false` survives as event data in `raise`, `send` and `:autoforward`. It became `{}`.
+* `env/delete!` deletes. It did nothing.
+* Manually polled queue: events due in the same poll arrive in the order they became due.
+* Manually polled queue: `cancel!` finds events that the session sent to other sessions, and leaves alone those that other
+  sessions sent to it.
+* Manually polled queue: `next-event-time` returns the time of the earliest event. It always returned nil.
+
+Behavior changes:
+
+* Starting an invocation fails with `:error.platform` if another running session has a running child with the same
+  explicit invoke id. The new child used to replace it. Use generated ids if several sessions run the same chart.
+
 1.4.1
 -----
 

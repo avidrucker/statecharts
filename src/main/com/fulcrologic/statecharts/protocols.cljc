@@ -203,6 +203,12 @@
     "Forward the given event from the source `env` to the invocation of the given `type` that is identified by `invokeid`. The
      source session information can be found in the `env`."))
 
+(defprotocol DelayedEventDiscard
+  "Optional. An EventQueue SHOULD also implement this, so that delayed events end with the session that sent them, as
+   W3C SCXML §6.2.3 requires. Without it they are still delivered after that session ended."
+  (discard-delayed-events! [event-queue env session-id]
+    "Drop all events that were sent by `session-id` with a delay that has not elapsed yet, whatever their target."))
+
 (defprotocol StatechartRegistry
   (register-statechart! [this src statechart-definition]
     "Add a statechart definition to the known definitions. The `src` should be a unique well-known

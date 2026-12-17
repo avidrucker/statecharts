@@ -75,7 +75,15 @@
 (defn delete!
   "Side effect against the data model in `env`, with the given keys/paths"
   [{::sc/keys [data-model] :as env} & ks]
-  (sp/update! data-model env {:ops [(ops/delete ks)]})
+  (sp/update! data-model env {:ops [(apply ops/delete ks)]})
+  nil)
+
+(defn discard-delayed-events!
+  "Drops the delayed events that the session of `env` sent and that are not due yet. Called when the session ends
+   (W3C SCXML §6.2.3). Does nothing if the event queue doesn't implement `sp/DelayedEventDiscard`."
+  [{::sc/keys [event-queue] :as env}]
+  (when (satisfies? sp/DelayedEventDiscard event-queue)
+    (sp/discard-delayed-events! event-queue env (session-id env)))
   nil)
 
 (defn resolve-send-target
@@ -83,7 +91,7 @@
 
      `:internal`            — route to this session's internal queue (`<send target=\"#_internal\">`).
      `[:session sid]`       — route to the parent session, with `sid` already resolved
-                              (`<send target=\"#_parent\">`).
+                              (`<send target=\"#_parent\">`). `sid` is nil if there is no parent.
      `[:session sid]`       — route to a specific session keyword (covers
                               `#_<invokeid>` and `#_scxml_<sessionid>` after stripping).
      `[:literal v]`         — pass `v` through unchanged (legacy / user-supplied
