@@ -27,9 +27,9 @@
   (chart/statechart {} (apply state {:id :_root} children)))
 
 (defn- chart-with-child
-  "A `nested-chart` of `children`, run with `child` registered as `:child`."
+  "A `nested-chart` of `children`, run with `child` registered as `::child`."
   [child & children]
-  (runner/with-helper-charts (apply nested-chart children) {:child child}))
+  (runner/with-helper-charts (apply nested-chart children) {::child child}))
 
 (defn- aborted-block-states
   "States that go to `:pass` iff the next internal events are ONE `error-event` and nothing else. The block under test
@@ -54,7 +54,7 @@
 (def finalize-chart
   (chart-with-child greeting-child
     (state {:id :s0}
-      (invoke {:id :kid :type :statechart :src :child}
+      (invoke {:id :kid :type :statechart :src ::child}
         (finalize {}
           (assign {:location [:got] :expr (event-data :v)})))
       (transition {:event :hello :cond (fn [_ {:keys [got]}] (= 7 got)) :target :pass})
@@ -65,7 +65,7 @@
 (def event-after-finalize-chart
   (chart-with-child greeting-child
     (state {:id :s0}
-      (invoke {:id :kid :type :statechart :src :child}
+      (invoke {:id :kid :type :statechart :src ::child}
         (finalize {} (script {:expr (fn [_ _] nil)})))
       (transition {:event :hello :target :s1}
         (assign {:location [:seen] :expr (event-data :v)})))
@@ -98,13 +98,13 @@
 
 (runner/async-specification "An active invocation is stopped when its state exits"
   "even if its typeexpr would now give another type"
-  (runner/passes? (stop-chart {:src      :child
+  (runner/passes? (stop-chart {:src      ::child
                                :typeexpr (fn [_ {:keys [changed]}] (if changed :other :statechart))})
     [:change :leave]) => true
   "even if its srcexpr would now throw"
   (runner/passes? (stop-chart {:type    :statechart
                                :srcexpr (fn [_ {:keys [changed]}]
-                                          (if changed (throw (ex-info "srcexpr evaluated again" {})) :child))})
+                                          (if changed (throw (ex-info "srcexpr evaluated again" {})) ::child))})
     [:change :leave]) => true)
 
 (def finished-child
@@ -121,7 +121,7 @@
     (state {:id :r}
       (transition {:event :ghost :target :fail})
       (state {:id :s0}
-        (invoke {:id :kid :type :statechart :src :child})
+        (invoke {:id :kid :type :statechart :src ::child})
         (transition {:event :now :target :s1}))
       (state {:id :s1}
         (on-entry {} (Send {:event :timeout :delay 80}))
@@ -140,7 +140,7 @@
       (transition {:event :ghost :target :fail})
       (state {:id :s0}
         (on-entry {} (Send {:event :leave}))
-        (invoke {:id :kid :type :statechart :src :child})
+        (invoke {:id :kid :type :statechart :src ::child})
         (transition {:event :leave :target :s1}))
       (state {:id :s1}
         (on-entry {} (Send {:event :timeout :delay 80}))
@@ -159,7 +159,7 @@
     (state {:id :r}
       (transition {:event :hello :target :fail})
       (state {:id :s0}
-        (invoke {:id :kid :type :statechart :src :child})
+        (invoke {:id :kid :type :statechart :src ::child})
         (transition {:target :s1}))
       (state {:id :s1}
         (on-entry {} (Send {:event :timeout :delay 30}))
@@ -170,7 +170,7 @@
 (def done-data-chart
   (chart-with-child (chart/statechart {} (final {:id :done} (done-data {:expr (fn [_ _] {:x 1})})))
     (state {:id :s0}
-      (invoke {:id :kid :type :statechart :src :child})
+      (invoke {:id :kid :type :statechart :src ::child})
       (transition {:event :done.invoke.kid :cond (event-data #(= {:x 1} %)) :target :pass}))
     (final {:id :pass})))
 
@@ -186,11 +186,11 @@
         save! (fn [sid w] (sp/save-working-memory! working-memory-store env sid w))
         step! (fn [sid event] (save! sid (sp/process-event! processor env (wmem sid) event)))
         sent  (fn [sid] (mapv :name (get @(:session-queues event-queue) sid)))]
-    (simple/register! env :child (chart/statechart {} (state {:id :c})))
-    (simple/register! env :main
+    (simple/register! env ::child (chart/statechart {} (state {:id :c})))
+    (simple/register! env ::main
       (chart/statechart {}
         (state {:id :a}
-          (invoke {:id :kid :type :statechart :src :child})
+          (invoke {:id :kid :type :statechart :src ::child})
           (transition {:event :leave :target :b}))
         (state {:id :b})))
     (doseq [sid [:s1 :s2]]
@@ -401,7 +401,7 @@
   (chart-with-child (chart/statechart {} (counting-state 600 :done) (final {:id :done}))
     (counting-state 600 :s1)
     (state {:id :s1}
-      (invoke {:id :kid :type :statechart :src :child})
+      (invoke {:id :kid :type :statechart :src ::child})
       (transition {:event :done.invoke.kid :target :pass}))
     (final {:id :pass})))
 
