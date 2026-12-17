@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
 jobs:
   clj:
@@ -33,6 +32,10 @@ jobs:
 
       - name: Run kaocha
         run: clojure -J-Dguardrails.enabled=true -J-Dguardrails.config=guardrails-test.edn -M:dev:test:clj-tests
+
+      - name: Run kaocha with the async processor in place of the sync one
+        if: ${{ !cancelled() }}  # also if the run above failed
+        run: clojure -J-Dguardrails.enabled=true -J-Dguardrails.config=guardrails-test.edn -M:dev:test:async-engine-tests
 
   cljs:
     name: CLJS (shadow-cljs + karma)
