@@ -34,6 +34,7 @@ jobs:
         run: clojure -J-Dguardrails.enabled=true -J-Dguardrails.config=guardrails-test.edn -M:dev:test:clj-tests
 
       - name: Run kaocha with the async processor in place of the sync one
+        if: ${{ !cancelled() }}  # also if the run above failed
         run: clojure -J-Dguardrails.enabled=true -J-Dguardrails.config=guardrails-test.edn -M:dev:test:async-engine-tests
 
   cljs:

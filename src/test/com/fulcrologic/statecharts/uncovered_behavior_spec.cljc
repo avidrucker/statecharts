@@ -45,14 +45,14 @@
     (chart/statechart {}
       (state {:id :_root}
         (state {:id :s0}
-          (invoke {:idlocation [:kid] :type :statechart :src :talker})
+          (invoke {:idlocation [:kid] :type :statechart :src ::talker})
           (transition {:event :hello
                        :cond  (fn [_ {:keys [kid _event]}] (and (some? kid) (= kid (:invokeid _event))))
                        :target :pass})
           (transition {:event :hello :target :fail}))
         (final {:id :pass})
         (final {:id :fail})))
-    {:talker (chart/statechart {}
+    {::talker (chart/statechart {}
                (state {:id :c}
                  (on-entry {} (Send {:event :hello :target :_parent}))))}))
 
