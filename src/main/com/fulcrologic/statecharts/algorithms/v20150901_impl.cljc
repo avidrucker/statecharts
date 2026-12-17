@@ -122,10 +122,11 @@
 
 (defn- raise-execution-error!
   "Queues an `error.execution` event with `data` for exception `e` on the internal queue, unless `e` already produced
-   one in this processing `env`. Returns `e`."
-  [env e data]
+   one in this processing `env`. The event has the send id if it was a `send` that failed (W3C §5.10.1). Returns `e`."
+  [{::keys [send-id] :as env} e data]
   (when-not (error-raised? env e)
-    (raise env (evts/new-event {:name :error.execution :data data}))
+    (raise env (evts/new-event (cond-> {:name :error.execution :data data}
+                                 send-id (assoc :sendid send-id ::sc/send-id send-id))))
     (some-> (::errors-raised env) (vswap! conj e)))
   e)
 
@@ -356,7 +357,7 @@
     (when (::sc/errors-abort-siblings? env) (throw e))
     true))
 
-(defn- send!
+(defn- dispatch-send!
   [{::sc/keys [event-queue
                data-model] :as env}
    {:keys [id
@@ -372,7 +373,6 @@
            type
            typeexpr] :as _send-element}]
   (let [event-name (!? env event eventexpr)
-        id         (if idlocation (genid "send") id)
         raw-target (!? env target targetexpr)
         resolved   (env/resolve-send-target env raw-target)
         data       (log/spy :debug
@@ -402,6 +402,17 @@
                                            :type              (or (!? env type typeexpr) ::sc/chart)
                                            :delay             (or (!? env delay delayexpr) 0)}
                                     target-is-parent? (assoc :invoke-id (env/invoke-id env))))))))
+
+(defn- send!
+  "Evaluates and dispatches a `send` element. If any part of it fails, the error event has its send id, which is
+   generated first for that reason (W3C §5.10.1)."
+  [env {:keys [id idlocation] :as element}]
+  (let [id  (if idlocation (genid "send") id)
+        env (cond-> env id (assoc ::send-id id))]
+    (try
+      (dispatch-send! env (assoc element :id id))
+      (catch #?(:clj Throwable :cljs :default) e
+        (throw (raise-execution-error! env e {:type :send :element (:id element) :exception e}))))))
 
 (defmethod execute-element-content! :send [env element]
   (log/debug "Send event" element)
@@ -531,7 +542,12 @@
                        first
                        (chart/element statechart))]
     (if done-element
-      (log/spy :debug "computed done data" (execute-element-content! env done-element))
+      (try
+        (log/spy :debug "computed done data" (execute-element-content! env done-element))
+        ;; W3C §5.7: the error is reported, and the state is done all the same, without data.
+        (catch #?(:clj Throwable :cljs :default) e
+          (raise-execution-error! env e {:type :done-data :element (chart/element-id statechart final-state) :exception e})
+          nil))
       {})))
 
 (>defn enter-states!

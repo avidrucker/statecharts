@@ -178,10 +178,11 @@
 
 (defn- raise-execution-error!
   "Queues an `error.execution` event with `data` for exception `e` on the internal queue, unless `e` already produced
-   one in this processing `env`. Returns `e`."
-  [env e data]
+   one in this processing `env`. The event has the send id if it was a `send` that failed (W3C §5.10.1). Returns `e`."
+  [{::keys [send-id] :as env} e data]
   (when-not (error-raised? env e)
-    (raise env (evts/new-event {:name :error.execution :data data}))
+    (raise env (evts/new-event (cond-> {:name :error.execution :data data}
+                                 send-id (assoc :sendid send-id ::sc/send-id send-id))))
     (some-> (::errors-raised env) (vswap! conj e)))
   e)
 
@@ -442,7 +443,7 @@
     (when (::sc/errors-abort-siblings? env) (throw e))
     true))
 
-(defn- send!
+(defn- dispatch-send!
   [{::sc/keys [event-queue
                 data-model] :as env}
    {:keys [id
@@ -457,41 +458,55 @@
            targetexpr
            type
            typeexpr] :as _send-element}]
-  (let [id-v (if idlocation (genid "send") id)]
-    ;; Any of these may be promises. Resolve all with maybe-let.
-    (maybe-let [event-name (!? env event eventexpr)
-            target     (!? env target targetexpr)
-            type       (!? env type typeexpr)
-            delay      (!? env delay delayexpr)
-            content    (!? env nil content)]
-      (let [resolved (env/resolve-send-target env target)
-            data     (log/spy :debug
-                       "Computed send event data"
-                       (send-data env namelist content))]
-        (when idlocation (sp/update! data-model env {:ops [(ops/assign idlocation id-v)]}))
-        (cond
-          (= :internal resolved)
-          (do
-            (env/raise env (evts/new-event (cond-> {:name event-name :data data}
-                                             id-v (assoc :sendid id-v ::sc/send-id id-v))))
-            true)
+  ;; Any of these may be promises. Resolve all with maybe-let.
+  (maybe-let [event-name (!? env event eventexpr)
+          target     (!? env target targetexpr)
+          type       (!? env type typeexpr)
+          delay      (!? env delay delayexpr)
+          content    (!? env nil content)]
+    (let [resolved (env/resolve-send-target env target)
+          data     (log/spy :debug
+                     "Computed send event data"
+                     (send-data env namelist content))]
+      (when idlocation (sp/update! data-model env {:ops [(ops/assign idlocation id)]}))
+      (cond
+        (= :internal resolved)
+        (do
+          (env/raise env (evts/new-event (cond-> {:name event-name :data data}
+                                           id (assoc :sendid id ::sc/send-id id))))
+          true)
 
-          (= [:session nil] resolved)
-          (raise-no-parent-error! env id-v)
+        (= [:session nil] resolved)
+        (raise-no-parent-error! env id)
 
-          :else
-          (let [resolved-target   (second resolved)
-                parent-sid        (env/parent-session-id env)
-                target-is-parent? (and (some? parent-sid)
-                                       (= resolved-target parent-sid))]
-            (sp/send! event-queue env (cond-> {:send-id           id-v
-                                               :source-session-id (env/session-id env)
-                                               :event             event-name
-                                               :data              data
-                                               :target            resolved-target
-                                               :type              (or type ::sc/chart)
-                                               :delay             (or delay 0)}
-                                        target-is-parent? (assoc :invoke-id (env/invoke-id env))))))))))
+        :else
+        (let [resolved-target   (second resolved)
+              parent-sid        (env/parent-session-id env)
+              target-is-parent? (and (some? parent-sid)
+                                     (= resolved-target parent-sid))]
+          (sp/send! event-queue env (cond-> {:send-id           id
+                                             :source-session-id (env/session-id env)
+                                             :event             event-name
+                                             :data              data
+                                             :target            resolved-target
+                                             :type              (or type ::sc/chart)
+                                             :delay             (or delay 0)}
+                                      target-is-parent? (assoc :invoke-id (env/invoke-id env)))))))))
+
+(defn- send!
+  "Evaluates and dispatches a `send` element (possibly returning a promise). If any part of it fails, the
+   error event has its send id, which is generated first for that reason (W3C §5.10.1)."
+  [env {:keys [id idlocation] :as element}]
+  (let [id         (if idlocation (genid "send") id)
+        env        (cond-> env id (assoc ::send-id id))
+        handle-err (fn [e] (throw (raise-execution-error! env e {:type :send :element (:id element) :exception e})))
+        result     (try
+                     (dispatch-send! env (assoc element :id id))
+                     (catch #?(:clj Throwable :cljs :default) e
+                       (handle-err e)))]
+    (if (p/promise? result)
+      (p/catch result handle-err)
+      result)))
 
 (defmethod execute-element-content! :send [env element]
   (log/debug "Send event" element)
@@ -637,8 +652,17 @@
                        first
                        (chart/element statechart))]
     (if done-element
-      (let [result (execute-element-content! env done-element)]
-        (maybe-then result (fn [v] (log/spy :debug "computed done data" v))))
+      ;; W3C §5.7: an error is reported, and the state is done all the same, without data.
+      (let [handle-err (fn [e]
+                         (raise-execution-error! env e {:type :done-data :element (chart/element-id statechart final-state) :exception e})
+                         nil)
+            result     (try
+                         (execute-element-content! env done-element)
+                         (catch #?(:clj Throwable :cljs :default) e
+                           (handle-err e)))]
+        (if (p/promise? result)
+          (p/catch result handle-err)
+          (log/spy :debug "computed done data" result)))
       {})))
 
 ;; =============================================================================

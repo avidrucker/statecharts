@@ -432,3 +432,59 @@
   "leaves no _event behind"
   (data-after runner/run plain-chart [:e] :_event) => nil
   (data-after runner/run-async plain-chart [:e] :_event) => nil)
+
+;; -----------------------------------------------------------------------------
+;; Error events. The "control" assertions are the same setup without an error.
+;; -----------------------------------------------------------------------------
+
+(def ^:private throws (fn [& _] (throw (ex-info "boom" {}))))
+
+(defn- kid [] (invoke {:id :kid :type :statechart :src :child}))
+
+(defn- with-results [& children] (apply nested-chart (concat children [(final {:id :pass}) (final {:id :fail})])))
+
+(defn- done-state-chart [expr expected]
+  (with-results
+    (state {:id :r}
+      (transition {:event :error.execution}
+        (assign {:location [:err] :expr (fn [_ {:keys [err]}] (inc (or err 0)))}))
+      (transition {:event :done.state.s1 :cond expected :target :pass})
+      (transition {:event :done.state.s1 :target :fail})
+      (state {:id :s0} (transition {:event :go :target :s1}))
+      (state {:id :s1} (final {:id :f} (done-data {:expr expr}))))))
+
+(defn- child-done-chart [expr expected]
+  (chart-with-child (chart/statechart {} (final {:id :f} (done-data {:expr expr})))
+    (state {:id :s0} (kid)
+      (transition {:event :done.invoke.kid :cond expected :target :pass})
+      (transition {:event :done.invoke.kid :target :fail}))
+    (final {:id :pass})
+    (final {:id :fail})))
+
+(runner/async-specification "Control: done data without an error" "done data without an error arrives"
+  (runner/passes? (done-state-chart (fn [_ _] {:x 1}) (fn [_ {:keys [_event err]}] (and (nil? err) (= {:x 1} (:data _event)))))
+    [:go]) => true
+  (runner/passes? (child-done-chart (fn [_ _] {:x 1}) (event-data #(= {:x 1} %)))) => true)
+
+(runner/async-specification "An error in done data (W3C §5.7)" "an error in done data is reported once, and the state is done all the same"
+  (runner/passes? (done-state-chart throws (fn [_ {:keys [_event err]}] (and (= 1 err) (empty? (:data _event))))) [:go]) => true)
+
+(runner/async-specification "An error in the done data of a child" "a child whose done data fails still reports to its parent"
+  (runner/passes? (child-done-chart throws (event-data empty?))) => true)
+
+(defn- send-error-chart [content expected]
+  (with-results (state {:id :s0} (on-entry {} content)
+          (transition {:event :error.execution :cond (fn [_ {:keys [_event]}] (expected (:sendid _event))) :target :pass})
+          (transition {:event :error.execution :target :fail}))))
+
+(defn- failing-send [attrs] (Send (merge {:event :x :id :mine} attrs)))
+
+(runner/async-specification "Control: errors and send ids" "a failed send queues an error; a failed script has no send id"
+  (runner/passes? (send-error-chart (failing-send {:delayexpr throws}) (constantly true))) => true
+  (runner/passes? (send-error-chart (boom) nil?)) => true)
+
+(runner/async-specification "The error event of a failed send (W3C §5.10.1)" "the error names the send that failed, whichever part of it failed"
+  (runner/passes? (send-error-chart (failing-send {:delayexpr throws}) #{:mine})) => true
+  (runner/passes? (send-error-chart (failing-send {:content throws}) #{:mine})) => true
+  (runner/passes? (send-error-chart (failing-send {:targetexpr throws}) #{:mine})) => true
+  (runner/passes? (send-error-chart (Send {:event :x :idlocation [:loc] :content throws}) some?)) => true)

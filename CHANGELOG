@@ -21,6 +21,9 @@ Bug fixes (sync and async processors, unless noted):
   no limit.
 * Async: a rejected promise in the default content of a history node queues `error.execution`. It used to lose the event
   that was being processed.
+* Strict mode: an error in `done-data` queues `error.execution`, and the state is done without data (SCXML 5.7). It used
+  to escape from `start!` or `process-event!`, so the event being processed was lost.
+* The `error.execution` event of a failed `send` has the send id as `:sendid` (SCXML 5.10.1).
 * `false` survives as event data in `raise`, `send` and `:autoforward`. It became `{}`.
 * `env/delete!` deletes. It did nothing.
 * Manually polled queue: events due in the same poll arrive in the order they became due.
