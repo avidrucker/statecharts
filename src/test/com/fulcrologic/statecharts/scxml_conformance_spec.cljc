@@ -194,7 +194,7 @@
           (transition {:event :leave :target :b}))
         (state {:id :b})))
     (doseq [sid [:s1 :s2]]
-      (save! sid (sp/start! processor env :main {::sc/session-id sid})))
+      (save! sid (sp/start! processor env ::main {::sc/session-id sid})))
     (assertions
       "the second does not replace the running child of the first"
       (::sc/parent-session-id (wmem :kid)) => :s1
@@ -209,12 +209,12 @@
     (assertions
       "the first still stops its own child"
       (wmem :kid) => nil)
-    (save! :s3 (sp/start! processor env :main {::sc/session-id :s3}))
+    (save! :s3 (sp/start! processor env ::main {::sc/session-id :s3}))
     (assertions
       "the id can be used again once the child is gone"
       (::sc/parent-session-id (wmem :kid)) => :s3)
     (sp/delete-working-memory! working-memory-store env :s3)
-    (save! :s4 (sp/start! processor env :main {::sc/session-id :s4}))
+    (save! :s4 (sp/start! processor env ::main {::sc/session-id :s4}))
     (assertions
       "a child whose own parent session no longer exists is replaced"
       (::sc/parent-session-id (wmem :kid)) => :s4)))
