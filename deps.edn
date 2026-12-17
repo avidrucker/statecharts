@@ -22,6 +22,9 @@
                               :main-opts   ["-m" "kaocha.runner"]
                               :extra-deps  {lambdaisland/kaocha {:mvn/version "1.91.1392"}}}
 
+           ;; The same tests, with the async processor in place of the sync one.
+           :async-engine-tests {:main-opts ["-m" "com.fulcrologic.statecharts.async-engine-tests"]}
+
            :dev              {:extra-paths ["src/dev" "src/examples" "src/routing-demo"]
                               :extra-deps  {thheller/shadow-cljs                   {:mvn/version "3.3.4"}
                                             com.fulcrologic/fulcro-devtools-remote {:mvn/version "0.2.8"}
