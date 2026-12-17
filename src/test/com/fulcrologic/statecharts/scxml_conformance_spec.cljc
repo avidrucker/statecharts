@@ -439,7 +439,7 @@
 
 (def ^:private throws (fn [& _] (throw (ex-info "boom" {}))))
 
-(defn- kid [] (invoke {:id :kid :type :statechart :src :child}))
+(defn- kid [] (invoke {:id :kid :type :statechart :src ::child}))
 
 (defn- with-results [& children] (apply nested-chart (concat children [(final {:id :pass}) (final {:id :fail})])))
 
