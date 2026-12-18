@@ -1,0 +1,17 @@
+;; Settings for script/mutate.clj (mutation testing). Paths are relative to the repository.
+{;; The engine: what the babashka test suite runs. Fulcro integration and visualization are
+ ;; left out, since that suite can't load them, so every bug there would seem to survive.
+ :sources ["src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc"
+           "src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc"
+           "src/main/com/fulcrologic/statecharts/chart.cljc"
+           "src/main/com/fulcrologic/statecharts/environment.cljc"
+           "src/main/com/fulcrologic/statecharts/data_model/operations.cljc"
+           "src/main/com/fulcrologic/statecharts/data_model/working_memory_data_model.cljc"
+           "src/main/com/fulcrologic/statecharts/event_queue/*.cljc"
+           "src/main/com/fulcrologic/statecharts/execution_model/*.cljc"
+           "src/main/com/fulcrologic/statecharts/invocation/statechart.cljc"
+           "src/main/com/fulcrologic/statecharts/invocation/multiplex_processor.cljc"]
+ ;; Must exit with 0 when every test passes. The babashka suite takes seconds; the JVM suite
+ ;; (which also runs the async specs) takes minutes per bug:
+ ;;   ["clojure" "-J-Dguardrails.enabled=true" "-J-Dguardrails.config=guardrails-test.edn" "-M:dev:test"]
+ :test-command ["bash" "-c" "cd test-bb && bb --config bb-tests.edn -f run-tests.clj"]}
