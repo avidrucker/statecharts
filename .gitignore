@@ -64,3 +64,4 @@ resources
 lsp
 /*.lock
 .sisyphus
+survivors-*.txt
