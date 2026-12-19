@@ -44,7 +44,9 @@
     symbol))
 
 (def candidates
-  (->> (fs/glob test-root "**/*_{spec,test}.{clj,cljc}")
+  ;; irp/test_NNN.cljc are the W3C conformance tests (kaocha runs them as \.irp\.test-\d+).
+  (->> (concat (fs/glob test-root "**/*_{spec,test}.{clj,cljc}")
+               (fs/glob test-root "**/irp/test_*.cljc"))
     (map ns-symbol)
     (sort)))
 
