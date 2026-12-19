@@ -73,7 +73,7 @@ jobs:
         run: cd test-bb && { bb --config bb-tests.edn -f run-tests.clj > out.txt 2>&1; echo "exit $?"; tail -8 out.txt; }
       - name: 2. a bug planted in the checkout itself
         run: |
-          sed -i 's|(contains? (::sc/configuration @vwmem) s)|false|' "$F"
+          sed -i 's|(when (log/spy :debug (chart/final-state? statechart s))|(when false|' "$F"
           git diff --stat
           cd test-bb && { bb --config bb-tests.edn -f run-tests.clj > out.txt 2>&1; echo "exit $?"; grep -c "FAIL" out.txt || true; tail -8 out.txt; }
           cd .. && git checkout -- "$F"
@@ -81,7 +81,7 @@ jobs:
         run: |
           d=$(mktemp -d)/repo && mkdir -p "$d"
           for f in $(ls -A); do case "$f" in .git|.cpcache|target) ;; *) cp -r "$f" "$d/";; esac; done
-          sed -i 's|(contains? (::sc/configuration @vwmem) s)|false|' "$d/$F"
+          sed -i 's|(when (log/spy :debug (chart/final-state? statechart s))|(when false|' "$d/$F"
           cd "$d/test-bb"
           bb --config bb-tests.edn -e '(println (babashka.classpath/get-classpath))' | tr ':' '\n' | head -8
           { bb --config bb-tests.edn -f run-tests.clj > out.txt 2>&1; echo "exit $?"; tail -8 out.txt; }

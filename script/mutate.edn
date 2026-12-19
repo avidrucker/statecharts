@@ -15,7 +15,8 @@
  ;; (which also runs the async specs) takes minutes per bug:
  ;;   ["clojure" "-J-Dguardrails.enabled=true" "-J-Dguardrails.config=guardrails-test.edn" "-M:dev:test"]
  ;; A bug the suite must catch; every run first checks that it does (see mutate.clj).
+ ;; Entering a final state then does nothing: no done.state events, and the chart never ends.
  :self-check {:file "src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc"
-              :from "(contains? (::sc/configuration @vwmem) s)"
-              :to   "false"}
+              :from "(when (log/spy :debug (chart/final-state? statechart s))"
+              :to   "(when false"}
  :test-command ["bash" "-c" "cd test-bb && bb --config bb-tests.edn -f run-tests.clj"]}
