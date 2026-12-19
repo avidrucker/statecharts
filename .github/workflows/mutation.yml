@@ -27,7 +27,7 @@ jobs:
           key: bb-${{ hashFiles('test-bb/bb-tests.edn', 'deps.edn') }}
           restore-keys: bb-
       - name: Plant bugs
-        run: bb script/mutate.clj --shard ${{ matrix.shard }}/8 -j 4 --out survivors-${{ matrix.shard }}.txt || [ $? = 3 ]  # 3: survivors not in the baseline
+        run: bb script/mutate.clj --shard ${{ matrix.shard }}/8 -j 2 --out survivors-${{ matrix.shard }}.txt || [ $? = 3 ]  # 3: survivors not in the baseline
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
