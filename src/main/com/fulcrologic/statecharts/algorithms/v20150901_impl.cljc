@@ -174,7 +174,7 @@
   (boolean
     (cond
       (chart/compound-state? statechart non-atomic-state) (some
-                                                            (fn [s] (and (chart/final-state? statechart s) false))
+                                                            (fn [s] (and (chart/final-state? statechart s) (contains? (::sc/configuration @vwmem) s)))
                                                             (chart/child-states statechart non-atomic-state))
       (chart/parallel-state? statechart non-atomic-state) (every?
                                                             (fn [s] (in-final-state? env s))
