@@ -20,7 +20,7 @@ jobs:
       - uses: DeLaGuardo/setup-clojure@6d46099eae24853c33c0482f2bb54edf4f1a4c74 # 13.7.0
         with:
           cli: latest
-          bb: 1.12.200
+          bb: 1.13.232  # what `latest` gave tests.yml; 1.12.200 loads no test namespace
       - uses: actions/cache@v4
         with:
           path: ~/.m2
@@ -42,7 +42,7 @@ jobs:
       - uses: DeLaGuardo/setup-clojure@6d46099eae24853c33c0482f2bb54edf4f1a4c74 # 13.7.0
         with:
           cli: latest
-          bb: 1.12.200
+          bb: 1.13.232  # what `latest` gave tests.yml; 1.12.200 loads no test namespace
       - uses: actions/cache@v4
         with:
           path: ~/.m2
@@ -63,7 +63,7 @@ jobs:
       - uses: DeLaGuardo/setup-clojure@6d46099eae24853c33c0482f2bb54edf4f1a4c74 # 13.7.0
         with:
           cli: latest
-          bb: 1.12.200
+          bb: 1.13.232  # what `latest` gave tests.yml; 1.12.200 loads no test namespace
       - uses: actions/cache@v4
         with:
           path: ~/.m2
@@ -75,7 +75,7 @@ jobs:
         run: |
           sed -i 's|(contains? (::sc/configuration @vwmem) s)|false|' "$F"
           git diff --stat
-          cd test-bb && { bb --config bb-tests.edn -f run-tests.clj > out.txt 2>&1; echo "exit $?"; grep -c "FAIL" out.txt; tail -8 out.txt; }
+          cd test-bb && { bb --config bb-tests.edn -f run-tests.clj > out.txt 2>&1; echo "exit $?"; grep -c "FAIL" out.txt || true; tail -8 out.txt; }
           cd .. && git checkout -- "$F"
       - name: 3. the same bug in a copy, made as mutate.clj makes it
         run: |
