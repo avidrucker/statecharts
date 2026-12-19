@@ -4,7 +4,6 @@ name: mutation testing
 # The same as running `bb script/mutate.clj` locally, split into 8 fixed parts.
 on:
   workflow_dispatch:
-  pull_request:  # TEMPORARY: to try it once on its own pull request
 
 jobs:
   part:
@@ -33,24 +32,4 @@ jobs:
         with:
           name: survivors-${{ matrix.shard }}
           path: survivors-${{ matrix.shard }}.txt
-
-  repeat:  # TEMPORARY: the same sample twice must give the same result
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: DeLaGuardo/setup-clojure@6d46099eae24853c33c0482f2bb54edf4f1a4c74 # 13.7.0
-        with:
-          cli: latest
-          bb: 1.13.232  # what `latest` gave tests.yml; 1.12.200 loads no test namespace
-      - uses: actions/cache@v4
-        with:
-          path: ~/.m2
-          key: bb-${{ hashFiles('test-bb/bb-tests.edn', 'deps.edn') }}
-          restore-keys: bb-
-      - run: |
-          for i in 1 2; do bb script/mutate.clj --sample 40 --seed 5 -j 2 --out run$i.txt --details d$i.txt > log$i.txt 2>&1 || true; cat log$i.txt; done
-          wc -l run1.txt run2.txt
-          diff d1.txt d2.txt || true
-          diff run1.txt run2.txt && echo SAME
 
