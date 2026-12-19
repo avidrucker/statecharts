@@ -6,4 +6,4 @@
  :deps  {com.fulcrologic/statecharts {:local/root ".."}
          fulcrologic/fulcro-spec     {:mvn/version "3.2.10"}
          ;; irp/runner.cljc requires promesa.core (deps.edn has it only in an alias).
-         funcool/promesa             {:mvn/version "12.1.0"}}}
+         funcool/promesa             {:mvn/version "12.0.1"}}}
