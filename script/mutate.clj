@@ -230,7 +230,22 @@
                                      [key r])
                                    (finally (spit path original) (.put queue d))))))
                        (into {}))
-          survivors (sort (keep (fn [[k r]] (when (= 0 r) k)) results))
+          ;; Some tests depend on timing (core.async loops), so a bug can pass once and fail
+          ;; the next time. A bug is a survivor only if the suite passes 3 times; one caught
+          ;; only on a retry is flaky, and listed apart.
+          retried (->> results (filter (fn [[_ r]] (= 0 r))) (map first)
+                       (pmap (fn [k]
+                               (let [{:keys [file source]} (first (filter #(= k (:key %)) ms))
+                                     d (.take queue)
+                                     path (str (fs/path d file))
+                                     original (slurp path)]
+                                 (try
+                                   (spit path source)
+                                   [k (if (and (= 0 (run-tests d timeout)) (= 0 (run-tests d timeout))) 0 :flaky)]
+                                   (finally (spit path original) (.put queue d))))))
+                       (into {}))
+          flaky (sort (keep (fn [[k r]] (when (= :flaky r) k)) retried))
+          survivors (sort (keep (fn [[k r]] (when (= 0 r) k)) retried))
           caught (- (count ms) (count survivors))
           old (if (fs/exists? baseline-file)
                 (set (remove #(or (str/blank? %) (str/starts-with? % "#")) (str/split-lines (slurp baseline-file))))
@@ -241,7 +256,8 @@
       (when-let [out (:out opts)] (spit out (str/join (map #(str % "\n") survivors))))
       (println (format "\n%d of %d bugs caught (%.1f%%), %d of them by a timeout" caught (count ms)
                        (/ (* 100.0 caught) (max 1 (count ms))) (count (filter #{:timeout} (vals results)))))
-      (doseq [[title ks] [["New survivors" new] ["Now caught" fixed]] :when (seq ks)]
+      (doseq [[title ks] [["New survivors" new] ["Now caught" fixed]
+                          ["Flaky: caught on a retry only, so left out of the baseline" flaky]] :when (seq ks)]
         (println (str "\n" title " (" (count ks) "):"))
         (doseq [k ks] (println " " k)))
       (when update

@@ -53,35 +53,3 @@ jobs:
           wc -l run1.txt run2.txt
           diff run1.txt run2.txt && echo SAME
 
-  debug:  # TEMPORARY: why did the tests see none of the planted bugs?
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    env:
-      F: src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: DeLaGuardo/setup-clojure@6d46099eae24853c33c0482f2bb54edf4f1a4c74 # 13.7.0
-        with:
-          cli: latest
-          bb: 1.13.232  # what `latest` gave tests.yml; 1.12.200 loads no test namespace
-      - uses: actions/cache@v4
-        with:
-          path: ~/.m2
-          key: bb-${{ hashFiles('test-bb/bb-tests.edn', 'deps.edn') }}
-          restore-keys: bb-
-      - name: 1. the suite with no bug
-        run: cd test-bb && { bb --config bb-tests.edn -f run-tests.clj > out.txt 2>&1; echo "exit $?"; tail -8 out.txt; }
-      - name: 2. a bug planted in the checkout itself
-        run: |
-          sed -i 's|(when (log/spy :debug (chart/final-state? statechart s))|(when false|' "$F"
-          git diff --stat
-          cd test-bb && { bb --config bb-tests.edn -f run-tests.clj > out.txt 2>&1; echo "exit $?"; grep -c "FAIL" out.txt || true; tail -8 out.txt; }
-          cd .. && git checkout -- "$F"
-      - name: 3. the same bug in a copy, made as mutate.clj makes it
-        run: |
-          d=$(mktemp -d)/repo && mkdir -p "$d"
-          for f in $(ls -A); do case "$f" in .git|.cpcache|target) ;; *) cp -r "$f" "$d/";; esac; done
-          sed -i 's|(when (log/spy :debug (chart/final-state? statechart s))|(when false|' "$d/$F"
-          cd "$d/test-bb"
-          bb --config bb-tests.edn -e '(println (babashka.classpath/get-classpath))' | tr ':' '\n' | head -8
-          { bb --config bb-tests.edn -f run-tests.clj > out.txt 2>&1; echo "exit $?"; tail -8 out.txt; }
