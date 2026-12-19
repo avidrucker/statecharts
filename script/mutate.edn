@@ -14,4 +14,8 @@
  ;; Must exit with 0 when every test passes. The babashka suite takes seconds; the JVM suite
  ;; (which also runs the async specs) takes minutes per bug:
  ;;   ["clojure" "-J-Dguardrails.enabled=true" "-J-Dguardrails.config=guardrails-test.edn" "-M:dev:test"]
+ ;; A bug the suite must catch; every run first checks that it does (see mutate.clj).
+ :self-check {:file "src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc"
+              :from "(contains? (::sc/configuration @vwmem) s)"
+              :to   "false"}
  :test-command ["bash" "-c" "cd test-bb && bb --config bb-tests.edn -f run-tests.clj"]}

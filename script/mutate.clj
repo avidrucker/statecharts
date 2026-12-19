@@ -197,6 +197,22 @@
                        (str/join " " (:test-command config)))
               (System/exit 2))
           timeout (+ 10000 (* 3 (- (System/currentTimeMillis) start)))
+          ;; Prove arm of the run itself: every copy must fail with a bug that the suite is known
+          ;; to catch. If one passes, the tests do not see the planted bugs, and every result
+          ;; would be a survivor.
+          _ (when-let [{:keys [file from to]} (:self-check config)]
+              (doseq [d dirs]
+                (let [path (str (fs/path d file))
+                      original (slurp path)]
+                  (when-not (str/includes? original from)
+                    (println "The self-check text is not in" file "; update :self-check in script/mutate.edn")
+                    (System/exit 2))
+                  (spit path (str/replace-first original from to))
+                  (let [r (try (run-tests d timeout) (finally (spit path original)))]
+                    (when (= 0 r)
+                      (println "The tests pass with the self-check bug planted in" d
+                               "\nso they do not see the planted bugs; no result would mean anything.")
+                      (System/exit 2))))))
           _ (binding [*out* *err*]
               (println (count ms) "bugs," jobs "at a time," (quot timeout 1000) "s each at most"))
           queue (java.util.concurrent.LinkedBlockingQueue. ^java.util.Collection dirs)
