@@ -49,7 +49,8 @@ jobs:
           key: bb-${{ hashFiles('test-bb/bb-tests.edn', 'deps.edn') }}
           restore-keys: bb-
       - run: |
-          for i in 1 2; do bb script/mutate.clj --sample 40 --seed 5 -j 4 --out run$i.txt > log$i.txt 2>&1 || true; cat log$i.txt; done
+          for i in 1 2; do bb script/mutate.clj --sample 40 --seed 5 -j 2 --out run$i.txt --details d$i.txt > log$i.txt 2>&1 || true; cat log$i.txt; done
           wc -l run1.txt run2.txt
+          diff d1.txt d2.txt || true
           diff run1.txt run2.txt && echo SAME
 

@@ -170,8 +170,11 @@
       "--shard" (let [[k n] (map parse-long (str/split (first more) #"/"))]
                   (recur (rest more) (assoc opts :shard [k n])))
       "--out" (recur (rest more) (assoc opts :out (first more)))
+      "--details" (recur (rest more) (assoc opts :details (first more)))
       "--update-baseline" (recur more (assoc opts :update true))
       (do (println "Unknown option:" a) (System/exit 2)))))
+
+(defn- name-or [r] (if (keyword? r) (name r) (str r)))
 
 (defn- sample [ms n seed]
   (let [r (java.util.Random. seed)
@@ -254,6 +257,10 @@
           fixed (sort (filter #(and (contains? results %) (not= 0 (results %))) old))]
       (doseq [d dirs] (fs/delete-tree (fs/parent d)))
       (when-let [out (:out opts)] (spit out (str/join (map #(str % "\n") survivors))))
+      ;; Every bug's first result (an exit code, or timeout) and, for those retried, the retry.
+      (when-let [f (:details opts)]
+        (spit f (str/join (map (fn [[k r]] (str (name-or r) "\t" (if (contains? retried k) (name-or (retried k)) "-") "\t" k "\n"))
+                               (sort-by key results)))))
       (println (format "\n%d of %d bugs caught (%.1f%%), %d of them by a timeout" caught (count ms)
                        (/ (* 100.0 caught) (max 1 (count ms))) (count (filter #{:timeout} (vals results)))))
       (doseq [[title ks] [["New survivors" new] ["Now caught" fixed]
