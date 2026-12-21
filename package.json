@@ -2,11 +2,11 @@
   "name": "statecharts",
   "version": "1.0.0",
   "description": "State Charts with SCXML implementation",
-  "packageManager": "pnpm@11.21.0",
+  "packageManager": "pnpm@11.29.1",
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "11.21.0"
+      "version": "11.29.1"
     }
   },
   "main": "index.js",
