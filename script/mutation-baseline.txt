@@ -1,59 +1,29 @@
-# Bugs that no test catches, from: bb script/mutate.clj --update-baseline (CI run 50447343316, babashka 1.13.232, 2 at a time)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc <= -> < #1: (<= (vswap! microsteps inc) max-eventless-iterations) -> (< (vswap! microsteps inc) max-eventless-iterations)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc = -> not= #1: (= ::abort v) -> (not= ::abort v)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc = -> not= #1: (= :late (:binding statechart)) -> (not= :late (:binding statechart))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc = -> not= #1: (= node-type :else) -> (not= node-type :else)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc = -> not= #1: (= node-type :else-if) -> (not= node-type :else-if)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc = -> not= #1: (= resolved-target parent-sid) -> (not= resolved-target parent-sid)
+# Bugs that no test catches, from: bb script/mutate.clj --update-baseline (CI run 50495678592, babashka 1.13.232, 2 at a time)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc > -> >= #1: (> (count dm-eles) 1) -> (>= (count dm-eles) 1)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc > -> >= #1: (> @microsteps max-eventless-iterations) -> (>= @microsteps max-eventless-iterations)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc and -> or #1: (and (::sc/running? @vwmem) (microstep-allowed? env)) -> (or (::sc/running? @vwmem) (microstep-allowed? env))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc and -> or #1: (and (= :internal (:type t)) (chart/compound-state? statechart tsource) (every?  -> (or (= :internal (:type t)) (chart/compound-state? statechart tsource) (every? (
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc and -> or #1: (and (= :late (:binding statechart)) (not (contains? (::sc/initialized-states @v -> (or (= :late (:binding statechart)) (not (contains? (::sc/initialized-states @vw
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc and -> or #1: (and (chart/atomic-state? statechart s0) (chart/descendant? statechart s0 s)) -> (or (chart/atomic-state? statechart s0) (chart/descendant? statechart s0 s))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc and -> or #1: (and (chart/final-state? statechart s) (contains? (::sc/configuration @vwmem) s) -> (or (chart/final-state? statechart s) (contains? (::sc/configuration @vwmem) s))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc and -> or #1: (and (chart/parallel-state? statechart grandparent) (every? (fn [s] (in-final-st -> (or (chart/parallel-state? statechart grandparent) (every? (fn [s] (in-final-sta
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc and -> or #1: (and (contains? states-for-default-entry s) (some->> s (chart/initial-element st -> (or (contains? states-for-default-entry s) (some->> s (chart/initial-element sta
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc and -> or #1: (and (not (coll? coll)) (not (string? coll))) -> (or (not (coll? coll)) (not (string? coll)))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc and -> or #1: (and (not skip-done-event?) (chart/final-state? statechart state) (= :ROOT (char -> (or (not skip-done-event?) (chart/final-state? statechart state) (= :ROOT (chart
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc and -> or #1: (and (some? parent-sid) (= resolved-target parent-sid)) -> (or (some? parent-sid) (= resolved-target parent-sid))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc and -> or #1: (and invokeid parent-session-id) -> (or invokeid parent-session-id)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (if (#{:else-if :else} node-type) (recur (rest remaining) then (conj elses child -> (if true (recur (rest remaining) then (conj elses child-id)) (recur (rest remain
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (if (= :deep type) (fn [s0] (and (chart/atomic-state? statechart s0) (chart/desc -> (if true (fn [s0] (and (chart/atomic-state? statechart s0) (chart/descendant? st
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (if (chart/descendant? statechart (chart/source statechart t1) (chart/source sta -> (if true (vswap! to-remove conj t2) (vreset! preempted? true))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (if (empty? branches) nil (let [branch-id (first branches) branch-ele (chart/ele -> (if true nil (let [branch-id (first branches) branch-ele (chart/element statecha
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (if (empty? remaining) [then elses] (let [child-id (first remaining) {:keys [nod -> (if true [then elses] (let [child-id (first remaining) {:keys [node-type]} (char
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (if (empty? rest-items) nil (do-sequence rest-items f)) -> (if true nil (do-sequence rest-items f))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (if (map? namelist) (reduce-kv (fn [acc k location] (let [v (sp/get-at data-mode -> (if true (reduce-kv (fn [acc k location] (let [v (sp/get-at data-model env locat
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (if (map? params) (let [entries (vec params) results (volatile! {})] (maybe-let  -> (if true (let [entries (vec params) results (volatile! {})] (maybe-let [_ (do-se
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (if (nil? type) (nil? typeexpr) (not (fn? type))) -> (if true (nil? typeexpr) (not (fn? type)))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (if (nil? v) acc (assoc acc k v)) -> (if true acc (assoc acc k v))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (if (or (nil? content) (map? content)) (merge (named-data env namelist) content) -> (if true (merge (named-data env namelist) content) content)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (if (p/promise? r) (p/catch r (fn [e] (handle-err child-id e))) r) -> (if true (p/catch r (fn [e] (handle-err child-id e))) r)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (if (p/promise? r) (p/catch r (fn [e] (handle-err n e))) r) -> (if true (p/catch r (fn [e] (handle-err n e))) r)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (if (p/promise? result) (p/catch result handle-err) (log/spy :debug "computed do -> (if true (p/catch result handle-err) (log/spy :debug "computed done data" result
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (if (some? data) (let [result (run-expression! (assoc env ::sc/raw-result? true) -> (if true (let [result (run-expression! (assoc env ::sc/raw-result? true) data)] 
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (if cond-match? ;; Execute then-branch sequentially (do-sequence then-branch (fn -> (if true ;; Execute then-branch sequentially (do-sequence then-branch (fn [child
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (if done-element ;; W3C §5.7: an error is reported, and the state is done all th -> (if true ;; W3C §5.7: an error is reported, and the state is done all the same, 
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (if explicit-id? id (str parent-state-id "." (new-uuid))) -> (if true id (str parent-state-id "." (new-uuid)))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (if idlocation (genid "send") id) -> (if true (genid "send") id)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (if matches? (execute-element-content! env branch-ele) (check-branches (rest bra -> (if true (execute-element-content! env branch-ele) (check-branches (rest branche
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (if running? ((fn step [] (vswap! vwmem assoc ::sc/enabled-transitions (chart/do -> (if true ((fn step [] (vswap! vwmem assoc ::sc/enabled-transitions (chart/docume
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (if strict? (p/rejected e) nil) -> (if true (p/rejected e) nil)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (if strict? ::abort nil) -> (if true ::abort nil)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (if t (chart/document-ordered-set statechart t) (chart/document-ordered-set stat -> (if true (chart/document-ordered-set statechart t) (chart/document-ordered-set s
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (if-not (and (::sc/running? @vwmem) (microstep-allowed? env)) false (maybe-let [ -> (if-not true false (maybe-let [_ (select-eventless-transitions! env)] (let [{::s
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (when (::sc/errors-abort-siblings? env) (throw e)) -> (when true (throw e))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (when (> (count dm-eles) 1) (log/warn "Too many data elements on" state)) -> (when true (log/warn "Too many data elements on" state))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (when (and (= :late (:binding statechart)) (not (contains? (::sc/initialized-sta -> (when true (let [r (initialize-data-model! env s)] (vswap! vwmem update ::sc/ini
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (when (and (chart/parallel-state? statechart grandparent) (every? (fn [s] (in-fi -> (when true (vswap! vwmem update ::sc/internal-queue conj (new-event {:sendid (ch
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (when (and (not skip-done-event?) (chart/final-state? statechart state) (= :ROOT -> (when true (send-done-event! env state))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (when (and invokeid parent-session-id) (let [session-id (env/session-id env) don -> (when true (let [session-id (env/session-id env) done-result (compute-done-data!
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (when (chart/parallel-state? statechart state) (doseq [child (chart/child-states -> (when true (doseq [child (chart/child-states statechart state)] (when-not (some 
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (when (contains? t :target) (let [domain (log/spy :debug (get-transition-domain  -> (when true (let [domain (log/spy :debug (get-transition-domain env t))] (doseq [
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (when (log/spy :debug "event from invocation?" (= invokeid id)) (finalize! env i -> (when true (finalize! env inv external-event))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (when (map? invocation-data) (sp/update! data-model env {:ops (ops/set-map-ops i -> (when true (sp/update! data-model env {:ops (ops/set-map-ops invocation-data)}))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (when (not @preempted?) (doseq [t3 @to-remove] (vswap! filtered-transitions disj -> (when true (doseq [t3 @to-remove] (vswap! filtered-transitions disj t3)) (vswap!
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (when (or (true? autoforward) (true? auto-forward?)) (forward-event! env inv ext -> (when true (forward-event! env inv external-event))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (when (seq (::sc/enabled-transitions @vwmem)) (microstep! env)) -> (when true (microstep! env))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (when (seq children) (vswap! default-history-content assoc parent children)) -> (when true (vswap! default-history-content assoc parent children))
@@ -68,8 +38,6 @@ src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condit
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (when processor (let [invokeid (if idlocation (sp/get-at data-model env idlocati -> (when true (let [invokeid (if idlocation (sp/get-at data-model env idlocation) (
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (when script (execute! env script)) -> (when true (execute! env script))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (when strict? (throw e)) -> (when true (throw e))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (when-not (some (fn [s] (chart/descendant? statechart s child)) @states-to-enter -> (when-not true (add-descendant-states-to-enter! env child states-to-enter states
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #1: (when-not constant-type? (vswap! vwmem assoc-in [::sc/invocation-types id] type) -> (when-not true (vswap! vwmem assoc-in [::sc/invocation-types id] type))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #2: (if strict? ::abort nil) -> (if true ::abort nil)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #2: (when (::sc/errors-abort-siblings? env) (throw e)) -> (when true (throw e))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #2: (when processor (let [invokeid (if idlocation (sp/get-at data-model env idlocati -> (when true (let [invokeid (if idlocation (sp/get-at data-model env idlocation) (
@@ -77,98 +45,41 @@ src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condit
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc condition true #3: (when strict? (throw e)) -> (when true (throw e))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop assoc #1: (assoc ::microsteps (volatile! 0)) -> ::microsteps
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop assoc #1: (assoc ::sc/parent-session-id parent-session-id) -> ::sc/parent-session-id
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop assoc #1: (assoc :_name chart-name) -> :_name
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop assoc #1: (assoc :invoke-id (env/invoke-id env)) -> :invoke-id
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop assoc #1: (assoc :sendid id ::sc/send-id id) -> :sendid
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop assoc #1: (assoc :sendid send-id ::sc/send-id send-id) -> :sendid
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop assoc #1: (assoc acc k v) -> acc
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop assoc #1: (assoc element :id id) -> element
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop assoc #1: (assoc env ::sc/raw-result? true) -> env
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop assoc #1: (assoc env :_event event) -> env
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop assoc #1: (assoc invocation ::eval-error eval-error) -> invocation
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop assoc #2: (assoc :sendid send-id ::sc/send-id send-id) -> :sendid
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop assoc #2: (assoc env ::sc/raw-result? true) -> env
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop assoc #3: (assoc env ::sc/raw-result? true) -> env
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop assoc #4: (assoc env ::sc/raw-result? true) -> env
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop assoc #5: (assoc env ::sc/raw-result? true) -> env
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop assoc #6: (assoc env ::sc/raw-result? true) -> env
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (add-ancestor-states-to-enter! env s parent states-to-enter states-for-default-e -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (add-descendant-states-to-enter! env child states-to-enter states-for-default-en -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (add-elements! [target parent] (doseq [s target] (add-descendant-states-to-enter -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (cancel! (::eval-error invocation)) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (cancel! e) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (cancel-active-invocations! env state) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (compute-done-data! env s) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (compute-done-data! env state) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (env/assign! env [:ROOT :_event] event) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (env/assign! env [:ROOT :_event] nil) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (env/discard-delayed-events! env) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (execute! env element) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (execute! env script) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (execute! env t) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (execute-element-content! env (chart/element statechart child-id)) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (execute-element-content! env branch-ele) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (execute-element-content! env done-element) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (handle-eventless-transitions! env) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (initialize-data-model! env s) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (raise-execution-error! env e {:error e :element (:id invocation)}) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (raise-execution-error! env e {:node n :exception e}) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (raise-execution-error! env e {:type :done-data :element (chart/element-id state -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (raise-execution-error! env e {:type :foreach :node child-id :exception e}) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (raise-execution-error! env e {:type :send :element (:id element) :exception e}) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (raise-execution-error! env t {:element (chart/element-id statechart s) :node n  -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (raise-no-parent-error! env id) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (remember-type! env invocation type) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (run-exit-handlers! env state) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (run-expression! (assoc env ::sc/raw-result? true) array) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (run-expression! (assoc env ::sc/raw-result? true) data) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (run-expression! env expr) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (run-expression! raw-env expr) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (run-many! env content) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (run-many! env nodes) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (sp/cancel! event-queue env (env/session-id env) id) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (sp/run-expression! execution-model env params) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (sp/run-expression! execution-model raw-env value) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (sp/send! event-queue env {:event :error.execution :data {:invocation-type type  -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (sp/update! data-model env {:ops (log/spy :debug ops)}) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (sp/update! data-model env {:ops (ops/set-map-ops system-vars)}) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (sp/update! data-model env {:ops (ops/set-map-ops {})}) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (sp/update! data-model env {:ops [(ops/assign idlocation id)]}) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (sp/update! data-model env {:ops [(ops/assign idlocation invokeid)]}) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (sp/update! data-model env {:ops [(ops/assign index idx)]}) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (sp/update! data-model env {:ops [(ops/assign item value)]}) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (vreset! preempted? true) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (vswap! default-history-content assoc parent children) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (vswap! filtered-transitions disj t3) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (vswap! states-for-default-entry conj (chart/element-id statechart state)) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (vswap! to-remove conj t2) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (vswap! vwmem #(cond-> % (::sc/invocation-ids %) (update ::sc/invocation-ids dis -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (vswap! vwmem assoc ::sc/enabled-transitions (chart/document-ordered-set statech -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (vswap! vwmem assoc ::sc/states-to-invoke (chart/document-ordered-set statechart -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (vswap! vwmem assoc ::sc/states-to-invoke states-to-invoke) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (vswap! vwmem assoc-in [::sc/invocation-types id] type) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (vswap! vwmem dissoc ::sc/enabled-transitions ::sc/states-to-invoke ::sc/interna -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (vswap! vwmem update ::sc/configuration disj state) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #1: (vswap! vwmem update ::sc/initialized-states (fnil conj #{}) state-id) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #2: (execute-element-content! env (chart/element statechart child-id)) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #2: (execute-element-content! env branch-ele) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #2: (execute-transition-content! env) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #2: (exit-interpreter! env) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #2: (raise-execution-error! env e {:error e}) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #2: (vswap! conj e) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #2: (vswap! vwmem dissoc ::sc/enabled-transitions ::sc/states-to-invoke ::sc/interna -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #2: (vswap! vwmem update ::sc/internal-queue conj (new-event {:sendid (chart/element -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #3: (execute-element-content! env (chart/element statechart child-id)) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #3: (exit-interpreter! env) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop call #4: (execute-element-content! env (chart/element statechart child-id)) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop conj #1: (conj elses child-id) -> elses
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop conj #1: (conj then child-id) -> then
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop not #1: (not (contains? (::sc/initialized-states @vwmem) state-id)) -> (contains? (::sc/initialized-states @vwmem) state-id)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop not #1: (not (fn? type)) -> (fn? type)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop not #1: (not (microsteps-exhausted? env)) -> (microsteps-exhausted? env)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop not #1: (not @preempted?) -> @preempted?
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop update #1: (update ::sc/invocation-ids dissoc id) -> ::sc/invocation-ids
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop update #1: (update ::sc/invocation-types dissoc id) -> ::sc/invocation-types
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop vec #1: (vec (::sc/configuration @vwmem)) -> (::sc/configuration @vwmem)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop vec #1: (vec (::sc/enabled-transitions @vwmem)) -> (::sc/enabled-transitions @vwmem)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop vec #1: (vec (chart/in-document-order statechart (chart/invocations statechart state-to- -> (chart/in-document-order statechart (chart/invocations statechart state-to-invok
@@ -180,124 +91,49 @@ src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop v
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop vec #1: (vec params) -> params
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop vec #1: (vec states-to-exit) -> states-to-exit
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc drop vec #2: (vec states-to-exit) -> states-to-exit
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc empty? -> seq #1: (empty? branches) -> (seq branches)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc empty? -> seq #1: (empty? children) -> (seq children)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc empty? -> seq #1: (empty? rest-items) -> (seq rest-items)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc empty? -> seq #2: (empty? remaining) -> (seq remaining)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc every? -> not-any? #1: (every? (fn [s] (in-final-state? env s)) (chart/child-states statechart grandpar -> (not-any? (fn [s] (in-final-state? env s)) (chart/child-states statechart grandp
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc every? -> not-any? #1: (every? (fn [s] (in-final-state? env s)) (chart/child-states statechart non-atom -> (not-any? (fn [s] (in-final-state? env s)) (chart/child-states statechart non-at
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc false -> true #1: (catch #?(:clj Throwable :cljs :default) _ false) -> (catch #?(:clj Throwable :cljs :default) _ true)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc false -> true #1: (cond (chart/compound-state? statechart non-atomic-state) (some (fn [s] (and (ch -> (cond (chart/compound-state? statechart non-atomic-state) (some (fn [s] (and (ch
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc false -> true #1: (do (log/error "Eventless transition loop exceeded" max-eventless-iterations "it -> (do (log/error "Eventless transition loop exceeded" max-eventless-iterations "it
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc false -> true #1: (fn [_] false) -> (fn [_] true)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc false -> true #1: (vswap! vwmem assoc ::sc/enabled-transitions (chart/document-ordered-set statech -> (vswap! vwmem assoc ::sc/enabled-transitions (chart/document-ordered-set statech
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc filter -> remove #1: (filter #(chart/atomic-state? machine %) configuration) -> (remove #(chart/atomic-state? machine %) configuration)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc filter -> remove #1: (filter #(chart/compound-state? machine %) configuration) -> (remove #(chart/compound-state? machine %) configuration)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc filter -> remove #1: (filter #(chart/parallel-state? machine %) configuration) -> (remove #(chart/parallel-state? machine %) configuration)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc filterv -> (comp vec remove) #1: (filterv #(= :data-model (:node-type %)) (map #(chart/element statechart %) (::s -> ((comp vec remove) #(= :data-model (:node-type %)) (map #(chart/element statecha
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc first -> last #1: (first (chart/transitions statechart s)) -> (last (chart/transitions statechart s))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc first -> last #1: (first (filterv #(sp/supports-invocation-type? % type) invocation-processors)) -> (last (filterv #(sp/supports-invocation-type? % type) invocation-processors))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc first -> last #1: (first branches) -> (last branches)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc first -> last #1: (first dm-eles) -> (last dm-eles)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc first -> last #2: (first remaining) -> (last remaining)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc if -> if-not #1: (if (#{:else-if :else} node-type) (recur (rest remaining) then (conj elses child -> (if-not (#{:else-if :else} node-type) (recur (rest remaining) then (conj elses c
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc if -> if-not #1: (if (chart/descendant? statechart (chart/source statechart t1) (chart/source sta -> (if-not (chart/descendant? statechart (chart/source statechart t1) (chart/source
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc if -> if-not #1: (if (empty? branches) nil (let [branch-id (first branches) branch-ele (chart/ele -> (if-not (empty? branches) nil (let [branch-id (first branches) branch-ele (chart
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc if -> if-not #1: (if (empty? remaining) [then elses] (let [child-id (first remaining) {:keys [nod -> (if-not (empty? remaining) [then elses] (let [child-id (first remaining) {:keys 
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc if -> if-not #1: (if (empty? rest-items) nil (do-sequence rest-items f)) -> (if-not (empty? rest-items) nil (do-sequence rest-items f))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc if -> if-not #1: (if (map? namelist) (reduce-kv (fn [acc k location] (let [v (sp/get-at data-mode -> (if-not (map? namelist) (reduce-kv (fn [acc k location] (let [v (sp/get-at data-
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc if -> if-not #1: (if (nil? type) (nil? typeexpr) (not (fn? type))) -> (if-not (nil? type) (nil? typeexpr) (not (fn? type)))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc if -> if-not #1: (if (nil? v) acc (assoc acc k v)) -> (if-not (nil? v) acc (assoc acc k v))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc if -> if-not #1: (if (or (nil? content) (map? content)) (merge (named-data env namelist) content) -> (if-not (or (nil? content) (map? content)) (merge (named-data env namelist) cont
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc if -> if-not #1: (if (p/promise? r) (p/catch r (fn [e] (handle-err child-id e))) r) -> (if-not (p/promise? r) (p/catch r (fn [e] (handle-err child-id e))) r)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc if -> if-not #1: (if (p/promise? r) (p/catch r (fn [e] (handle-err n e))) r) -> (if-not (p/promise? r) (p/catch r (fn [e] (handle-err n e))) r)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc if -> if-not #1: (if (p/promise? result) (p/catch result handle-err) (log/spy :debug "computed do -> (if-not (p/promise? result) (p/catch result handle-err) (log/spy :debug "compute
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc if -> if-not #1: (if (some? data) (let [result (run-expression! (assoc env ::sc/raw-result? true) -> (if-not (some? data) (let [result (run-expression! (assoc env ::sc/raw-result? t
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc if -> if-not #1: (if cond-match? ;; Execute then-branch sequentially (do-sequence then-branch (fn -> (if-not cond-match? ;; Execute then-branch sequentially (do-sequence then-branch
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc if -> if-not #1: (if done-element ;; W3C §5.7: an error is reported, and the state is done all th -> (if-not done-element ;; W3C §5.7: an error is reported, and the state is done al
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc if -> if-not #1: (if idlocation (genid "send") id) -> (if-not idlocation (genid "send") id)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc if -> if-not #1: (if matches? (execute-element-content! env branch-ele) (check-branches (rest bra -> (if-not matches? (execute-element-content! env branch-ele) (check-branches (rest
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc if -> if-not #1: (if strict? (p/rejected e) nil) -> (if-not strict? (p/rejected e) nil)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc if -> if-not #1: (if strict? ::abort nil) -> (if-not strict? ::abort nil)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc if -> if-not #2: (if strict? ::abort nil) -> (if-not strict? ::abort nil)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc nil? -> some? #1: (nil? (::microsteps env)) -> (some? (::microsteps env))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc nil? -> some? #1: (nil? coll) -> (some? coll)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc nil? -> some? #1: (nil? content) -> (some? content)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc nil? -> some? #1: (nil? type) -> (some? type)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc nil? -> some? #1: (nil? typeexpr) -> (some? typeexpr)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc nil? -> some? #1: (nil? v) -> (some? v)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc not= -> = #1: (not= (set/intersection configuration necessary-ancestors) necessary-ancestors) -> (= (set/intersection configuration necessary-ancestors) necessary-ancestors)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc not= -> = #1: (not= 1 (count (set/intersection configuration cs-children))) -> (= 1 (count (set/intersection configuration cs-children)))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc not= -> = #1: (not= 1 (count active-top-states)) -> (= 1 (count active-top-states))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc not= -> = #1: (not= cs-children (set/intersection configuration cs-children)) -> (= cs-children (set/intersection configuration cs-children))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc number + 1 #1: (> (count dm-eles) 1) -> (> (count dm-eles) 2)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc number + 1 #1: (def ^:private max-eventless-iterations "Safety limit on the microsteps taken fo -> (def ^:private max-eventless-iterations "Safety limit on the microsteps taken fo
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc number + 1 #1: (not= 1 (count (set/intersection configuration cs-children))) -> (not= 2 (count (set/intersection configuration cs-children)))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc number + 1 #1: (not= 1 (count active-top-states)) -> (not= 2 (count active-top-states))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc number + 1 #1: (volatile! 0) -> (volatile! 1)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc number + 1 #2: (volatile! 0) -> (volatile! 1)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc or -> and #1: (or (chart/nearest-ancestor-state statechart invocation) statechart) -> (and (chart/nearest-ancestor-state statechart invocation) statechart)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc or -> and #1: (or (nil? content) (map? content)) -> (and (nil? content) (map? content))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc or -> and #1: (or delay 0) -> (and delay 0)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc or -> and #1: (or explicit-id? idlocation) -> (and explicit-id? idlocation)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc or -> and #1: (or idlocation id-location) -> (and idlocation id-location)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc or -> and #1: (or session-id (genid "session")) -> (and session-id (genid "session"))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc or -> and #1: (or src (!? env nil srcexpr)) -> (and src (!? env nil srcexpr))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc seq -> empty? #1: (seq broken-compound-states) -> (empty? broken-compound-states)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc seq -> empty? #1: (seq broken-parallel-states) -> (empty? broken-parallel-states)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc seq -> empty? #1: (seq children) -> (empty? children)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc some? -> nil? #1: (some? data) -> (nil? data)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc some? -> nil? #1: (some? parent-sid) -> (nil? parent-sid)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc true -> false #1: (assoc env ::sc/raw-result? true) -> (assoc env ::sc/raw-result? false)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc true -> false #1: (do (env/raise env (evts/new-event (cond-> {:name event-name :data data} id (ass -> (do (env/raise env (evts/new-event (cond-> {:name event-name :data data} id (ass
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc true -> false #1: (let [e (ex-info "Cannot send to the parent: this session was not invoked by ano -> (let [e (ex-info "Cannot send to the parent: this session was not invoked by ano
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc true -> false #1: (maybe-let [_ (microstep! env)] true) -> (maybe-let [_ (microstep! env)] false)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc true -> false #1: (maybe-let [_ (select-transitions! env internal-event) _ (when (seq (::sc/enable -> (maybe-let [_ (select-transitions! env internal-event) _ (when (seq (::sc/enable
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc true -> false #1: (vreset! preempted? true) -> (vreset! preempted? false)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc true -> false #2: (assoc env ::sc/raw-result? true) -> (assoc env ::sc/raw-result? false)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc true -> false #3: (assoc env ::sc/raw-result? true) -> (assoc env ::sc/raw-result? false)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc true -> false #4: (assoc env ::sc/raw-result? true) -> (assoc env ::sc/raw-result? false)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc true -> false #5: (assoc env ::sc/raw-result? true) -> (assoc env ::sc/raw-result? false)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc true -> false #6: (assoc env ::sc/raw-result? true) -> (assoc env ::sc/raw-result? false)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc true? -> false? #1: (true? auto-forward?) -> (false? auto-forward?)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc when -> when-not #1: (when (::sc/errors-abort-siblings? env) (throw e)) -> (when-not (::sc/errors-abort-siblings? env) (throw e))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc when -> when-not #1: (when (> (count dm-eles) 1) (log/warn "Too many data elements on" state)) -> (when-not (> (count dm-eles) 1) (log/warn "Too many data elements on" state))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc when -> when-not #1: (when (and (= :late (:binding statechart)) (not (contains? (::sc/initialized-sta -> (when-not (and (= :late (:binding statechart)) (not (contains? (::sc/initialized
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc when -> when-not #1: (when (and (chart/parallel-state? statechart grandparent) (every? (fn [s] (in-fi -> (when-not (and (chart/parallel-state? statechart grandparent) (every? (fn [s] (i
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc when -> when-not #1: (when (log/spy :debug "event from invocation?" (= invokeid id)) (finalize! env i -> (when-not (log/spy :debug "event from invocation?" (= invokeid id)) (finalize! e
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc when -> when-not #1: (when (seq children) (vswap! default-history-content assoc parent children)) -> (when-not (seq children) (vswap! default-history-content assoc parent children))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc when -> when-not #1: (when (vector? ops) (sp/update! data-model env {:ops (log/spy :debug ops)})) -> (when-not (vector? ops) (sp/update! data-model env {:ops (log/spy :debug ops)}))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc when -> when-not #1: (when error (log/error error "Invocation type evaluation failed")) -> (when-not error (log/error error "Invocation type evaluation failed"))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc when -> when-not #1: (when idlocation (sp/update! data-model env {:ops [(ops/assign idlocation id)]}) -> (when-not idlocation (sp/update! data-model env {:ops [(ops/assign idlocation id
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc when -> when-not #1: (when idlocation (sp/update! data-model env {:ops [(ops/assign idlocation invoke -> (when-not idlocation (sp/update! data-model env {:ops [(ops/assign idlocation in
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc when -> when-not #1: (when index (sp/update! data-model env {:ops [(ops/assign index idx)]})) -> (when-not index (sp/update! data-model env {:ops [(ops/assign index idx)]}))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc when -> when-not #1: (when item (sp/update! data-model env {:ops [(ops/assign item value)]})) -> (when-not item (sp/update! data-model env {:ops [(ops/assign item value)]}))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc when -> when-not #1: (when more? (handle-eventless-transitions! env)) -> (when-not more? (handle-eventless-transitions! env))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc when -> when-not #1: (when script (execute! env script)) -> (when-not script (execute! env script))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc when -> when-not #1: (when strict? (throw e)) -> (when-not strict? (throw e))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc when -> when-not #2: (when (::sc/errors-abort-siblings? env) (throw e)) -> (when-not (::sc/errors-abort-siblings? env) (throw e))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc when -> when-not #2: (when strict? (throw e)) -> (when-not strict? (throw e))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc when -> when-not #3: (when strict? (throw e)) -> (when-not strict? (throw e))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc when-not -> when #1: (when-not (some (fn [s] (chart/descendant? statechart s child)) @states-to-enter -> (when (some (fn [s] (chart/descendant? statechart s child)) @states-to-enter) (a
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_async_impl.cljc when-not -> when #1: (when-not constant-type? (vswap! vwmem assoc-in [::sc/invocation-types id] type) -> (when constant-type? (vswap! vwmem assoc-in [::sc/invocation-types id] type))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc <= -> < #1: (<= (vswap! microsteps inc) max-eventless-iterations) -> (< (vswap! microsteps inc) max-eventless-iterations)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc = -> not= #1: (= :late (:binding statechart)) -> (not= :late (:binding statechart))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc = -> not= #1: (= resolved-target parent-sid) -> (not= resolved-target parent-sid)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc > -> >= #1: (> (count dm-eles) 1) -> (>= (count dm-eles) 1)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc > -> >= #1: (> @microsteps max-eventless-iterations) -> (>= @microsteps max-eventless-iterations)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc and -> or #1: (and (= :late (:binding statechart)) (not (contains? (::sc/initialized-states @v -> (or (= :late (:binding statechart)) (not (contains? (::sc/initialized-states @vw
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc and -> or #1: (and (chart/final-state? statechart s) (contains? (::sc/configuration @vwmem) s) -> (or (chart/final-state? statechart s) (contains? (::sc/configuration @vwmem) s))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc and -> or #1: (and (chart/parallel-state? statechart grandparent) (every? (fn [s] (in-final-st -> (or (chart/parallel-state? statechart grandparent) (every? (fn [s] (in-final-sta
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc and -> or #1: (and (contains? states-for-default-entry s) (some->> s (chart/initial-element st -> (or (contains? states-for-default-entry s) (some->> s (chart/initial-element sta
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc and -> or #1: (and (not skip-done-event?) (chart/final-state? statechart state) (= :ROOT (char -> (or (not skip-done-event?) (chart/final-state? statechart state) (= :ROOT (chart
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc and -> or #1: (and (some? parent-sid) (= resolved-target parent-sid)) -> (or (some? parent-sid) (= resolved-target parent-sid))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc and -> or #1: (and invokeid parent-session-id) -> (or invokeid parent-session-id)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (if (chart/parallel-state? statechart state) (doseq [child (chart/child-states s -> (if true (doseq [child (chart/child-states statechart state)] (when-not (some (f
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (if (map? namelist) (reduce-kv (fn [acc k location] (let [v (sp/get-at data-mode -> (if true (reduce-kv (fn [acc k location] (let [v (sp/get-at data-model env locat
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (if (map? params) (reduce-kv (fn [acc k expr] (assoc acc k (sp/run-expression! e -> (if true (reduce-kv (fn [acc k expr] (assoc acc k (sp/run-expression! execution-
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (if (nil? type) (nil? typeexpr) (not (fn? type))) -> (if true (nil? typeexpr) (not (fn? type)))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (if (nil? v) acc (assoc acc k v)) -> (if true acc (assoc acc k v))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (if (or (nil? content) (map? content)) (merge (named-data env namelist) content) -> (if true (merge (named-data env namelist) content) content)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (if (some? data) (env/raise env event (run-expression! (assoc env ::sc/raw-resul -> (if true (env/raise env event (run-expression! (assoc env ::sc/raw-result? true)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (if done-element (try (log/spy :debug "computed done data" (execute-element-cont -> (if true (try (log/spy :debug "computed done data" (execute-element-content! env
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (if explicit-id? id (str parent-state-id "." (new-uuid))) -> (if true id (str parent-state-id "." (new-uuid)))
@@ -305,8 +141,6 @@ src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition tr
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (if t (chart/document-ordered-set statechart t) (chart/document-ordered-set stat -> (if true (chart/document-ordered-set statechart t) (chart/document-ordered-set s
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (when (::sc/errors-abort-siblings? env) (throw e)) -> (when true (throw e))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (when (> (count dm-eles) 1) (log/warn "Too many data elements on" state)) -> (when true (log/warn "Too many data elements on" state))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (when (and (= :late (:binding statechart)) (not (contains? (::sc/initialized-sta -> (when true (initialize-data-model! env s) (vswap! vwmem update ::sc/initialized-
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (when (and (chart/parallel-state? statechart grandparent) (every? (fn [s] (in-fi -> (when true (vswap! vwmem update ::sc/internal-queue conj (new-event {:sendid (ch
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (when (and (not skip-done-event?) (chart/final-state? statechart state) (= :ROOT -> (when true (send-done-event! env state))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (when (and invokeid parent-session-id) (let [session-id (env/session-id env) don -> (when true (let [session-id (env/session-id env) done-data (compute-done-data! e
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (when (contains? t :target) (let [domain (log/spy :debug (get-transition-domain  -> (when true (let [domain (log/spy :debug (get-transition-domain env t))] (doseq [
@@ -314,7 +148,6 @@ src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition tr
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (when (map? invocation-data) (sp/update! data-model env {:ops (ops/set-map-ops i -> (when true (sp/update! data-model env {:ops (ops/set-map-ops invocation-data)}))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (when (or (true? autoforward) (true? auto-forward?)) (forward-event! env inv ext -> (when true (forward-event! env inv external-event))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (when (seq (::sc/enabled-transitions @vwmem)) (microstep! env)) -> (when true (microstep! env))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (when (seq branches) (let [branch-id (first branches) branch-ele (chart/element  -> (when true (let [branch-id (first branches) branch-ele (chart/element statechart
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (when (seq children) (vswap! default-history-content assoc parent children)) -> (when true (vswap! default-history-content assoc parent children))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (when (vector? ops) (sp/update! data-model env {:ops (log/spy :debug ops)})) -> (when true (sp/update! data-model env {:ops (log/spy :debug ops)}))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (when early? ;; In document order, since an expression may use data that an earl -> (when true ;; In document order, since an expression may use data that an earlie
@@ -325,147 +158,71 @@ src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition tr
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (when processor (let [invokeid (if idlocation (sp/get-at data-model env idlocati -> (when true (let [invokeid (if idlocation (sp/get-at data-model env idlocation) (
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (when script (execute! env script)) -> (when true (execute! env script))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (when strict? (throw e)) -> (when true (throw e))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (when-not (microstep-allowed? env) (vreset! macrostep-done? true)) -> (when-not true (vreset! macrostep-done? true))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #1: (when-not constant-type? (vswap! vwmem assoc-in [::sc/invocation-types id] type) -> (when-not true (vswap! vwmem assoc-in [::sc/invocation-types id] type))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #2: (when (::sc/errors-abort-siblings? env) (throw e)) -> (when true (throw e))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #2: (when processor (let [invokeid (if idlocation (sp/get-at data-model env idlocati -> (when true (let [invokeid (if idlocation (sp/get-at data-model env idlocation) (
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #2: (when strict? (throw e)) -> (when true (throw e))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #2: (when-not aborted? (recur (next remaining))) -> (when-not true (recur (next remaining)))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc condition true #3: (when (::sc/errors-abort-siblings? env) (throw e)) -> (when true (throw e))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop assoc #1: (assoc ::microsteps (volatile! 0)) -> ::microsteps
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop assoc #1: (assoc ::sc/parent-session-id parent-session-id) -> ::sc/parent-session-id
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop assoc #1: (assoc :sendid send-id ::sc/send-id send-id) -> :sendid
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop assoc #1: (assoc acc k v) -> acc
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop assoc #1: (assoc element :id id) -> element
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop assoc #1: (assoc env ::sc/raw-result? true) -> env
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop assoc #1: (assoc env :_event event) -> env
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop assoc #1: (assoc invocation ::eval-error e) -> invocation
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop assoc #2: (assoc :sendid send-id ::sc/send-id send-id) -> :sendid
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop assoc #2: (assoc env ::sc/raw-result? true) -> env
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop assoc #3: (assoc env ::sc/raw-result? true) -> env
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop assoc #4: (assoc env ::sc/raw-result? true) -> env
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop assoc #5: (assoc env ::sc/raw-result? true) -> env
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (add-ancestor-states-to-enter! env s parent states-to-enter states-for-default-e -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (add-elements! [target parent] (doseq [s target] (add-descendant-states-to-enter -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (break!) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (cancel! (::eval-error invocation)) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (cancel! e) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (cancel-active-invocations! env state) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (compute-done-data! env s) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (compute-done-data! env state) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (env/assign! env [:ROOT :_event] event) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (env/assign! env [:ROOT :_event] nil) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (env/discard-delayed-events! env) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (execute! env element) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (execute! env script) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (execute! env t) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (initialize-data-model! env s) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (raise-execution-error! env e {:error e :element (:id invocation)}) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (raise-execution-error! env e {:node n :exception e}) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (raise-execution-error! env e {:type :done-data :element (chart/element-id state -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (raise-execution-error! env e {:type :foreach :node n :exception e}) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (raise-execution-error! env e {:type :send :element (:id element) :exception e}) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (raise-execution-error! env t {:element (chart/element-id statechart s) :node n  -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (raise-no-parent-error! env id) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (remember-type! env invocation type) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (run-expression! (assoc env ::sc/raw-result? true) data) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (run-expression! env expr) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (run-many! env content) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (sp/run-expression! execution-model env params) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (sp/run-expression! execution-model raw-env value) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (sp/send! event-queue env {:event :error.execution :data {:invocation-type type  -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (sp/update! data-model env {:ops (log/spy :debug ops)}) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (sp/update! data-model env {:ops (ops/set-map-ops {})}) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (sp/update! data-model env {:ops [(ops/assign idlocation id)]}) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (sp/update! data-model env {:ops [(ops/assign idlocation invokeid)]}) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (vreset! macrostep-done? true) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (vswap! default-history-content assoc parent children) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (vswap! filtered-transitions disj t3) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (vswap! states-for-default-entry conj (chart/element-id statechart state)) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (vswap! to-remove conj t2) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (vswap! vwmem #(cond-> % (::sc/invocation-ids %) (update ::sc/invocation-ids dis -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (vswap! vwmem assoc ::sc/enabled-transitions (chart/document-ordered-set statech -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (vswap! vwmem assoc ::sc/states-to-invoke (chart/document-ordered-set statechart -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (vswap! vwmem assoc ::sc/states-to-invoke states-to-invoke) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (vswap! vwmem assoc-in [::sc/invocation-types id] type) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (vswap! vwmem update ::sc/configuration disj state) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (vswap! vwmem update ::sc/initialized-states (fnil conj #{}) state-id) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #1: (vswap! vwmem update ::sc/internal-queue conj (new-event {:sendid (chart/element -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #2: (execute-transition-content! env) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #2: (exit-interpreter! env) -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #2: (vswap! conj e) -> nil
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop call #2: (vswap! vwmem update ::sc/internal-queue conj (new-event {:sendid (chart/element -> nil
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop not #1: (not (contains? (::sc/initialized-states @vwmem) state-id)) -> (contains? (::sc/initialized-states @vwmem) state-id)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop not #1: (not (fn? type)) -> (fn? type)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop not #1: (not (microsteps-exhausted? env)) -> (microsteps-exhausted? env)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop update #1: (update ::sc/invocation-ids dissoc id) -> ::sc/invocation-ids
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc drop update #1: (update ::sc/invocation-types dissoc id) -> ::sc/invocation-types
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc empty? -> seq #1: (empty? children) -> (seq children)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc every? -> not-any? #1: (every? (fn [s] (in-final-state? env s)) (chart/child-states statechart grandpar -> (not-any? (fn [s] (in-final-state? env s)) (chart/child-states statechart grandp
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc every? -> not-any? #1: (every? (fn [s] (in-final-state? env s)) (chart/child-states statechart non-atom -> (not-any? (fn [s] (in-final-state? env s)) (chart/child-states statechart non-at
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc false -> true #1: #(vreset! looping? false) -> #(vreset! looping? true)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc false -> true #1: (catch #?(:clj Throwable :cljs :default) _ false) -> (catch #?(:clj Throwable :cljs :default) _ true)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc false -> true #1: (cond (chart/compound-state? statechart non-atomic-state) (some (fn [s] (and (ch -> (cond (chart/compound-state? statechart non-atomic-state) (some (fn [s] (and (ch
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc false -> true #1: (do (log/error "Eventless transition loop exceeded" max-eventless-iterations "it -> (do (log/error "Eventless transition loop exceeded" max-eventless-iterations "it
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc false -> true #1: (try (execute-element-content! env (chart/element statechart n)) false (catch #? -> (try (execute-element-content! env (chart/element statechart n)) true (catch #?(
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc false -> true #1: (vswap! vwmem assoc ::sc/enabled-transitions (chart/document-ordered-set statech -> (vswap! vwmem assoc ::sc/enabled-transitions (chart/document-ordered-set statech
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc filter -> remove #1: (filter #(= :data-model (:node-type %)) (map #(chart/element statechart %) (::sc -> (remove #(= :data-model (:node-type %)) (map #(chart/element statechart %) (::sc
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc filter -> remove #1: (filter #(chart/atomic-state? machine %) configuration) -> (remove #(chart/atomic-state? machine %) configuration)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc first -> last #1: (first (chart/transitions statechart s)) -> (last (chart/transitions statechart s))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc first -> last #1: (first (filter #(sp/supports-invocation-type? % type) invocation-processors)) -> (last (filter #(sp/supports-invocation-type? % type) invocation-processors))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc first -> last #1: (first dm-eles) -> (last dm-eles)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc first -> last #3: (first remaining) -> (last remaining)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc if -> if-not #1: (if (map? namelist) (reduce-kv (fn [acc k location] (let [v (sp/get-at data-mode -> (if-not (map? namelist) (reduce-kv (fn [acc k location] (let [v (sp/get-at data-
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc if -> if-not #1: (if (nil? type) (nil? typeexpr) (not (fn? type))) -> (if-not (nil? type) (nil? typeexpr) (not (fn? type)))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc if -> if-not #1: (if (nil? v) acc (assoc acc k v)) -> (if-not (nil? v) acc (assoc acc k v))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc if -> if-not #1: (if (or (nil? content) (map? content)) (merge (named-data env namelist) content) -> (if-not (or (nil? content) (map? content)) (merge (named-data env namelist) cont
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc if -> if-not #1: (if (some? data) (env/raise env event (run-expression! (assoc env ::sc/raw-resul -> (if-not (some? data) (env/raise env event (run-expression! (assoc env ::sc/raw-r
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc if -> if-not #1: (if done-element (try (log/spy :debug "computed done data" (execute-element-cont -> (if-not done-element (try (log/spy :debug "computed done data" (execute-element-
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc nil? -> some? #1: (nil? (::microsteps env)) -> (some? (::microsteps env))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc nil? -> some? #1: (nil? content) -> (some? content)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc nil? -> some? #1: (nil? type) -> (some? type)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc nil? -> some? #1: (nil? typeexpr) -> (some? typeexpr)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc nil? -> some? #1: (nil? v) -> (some? v)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc not= -> = #1: (not= cs-children (set/intersection configuration cs-children)) -> (= cs-children (set/intersection configuration cs-children))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc number + 1 #1: (> (count dm-eles) 1) -> (> (count dm-eles) 2)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc number + 1 #1: (def ^:private max-eventless-iterations "Safety limit on the microsteps taken fo -> (def ^:private max-eventless-iterations "Safety limit on the microsteps taken fo
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc number + 1 #1: (volatile! 0) -> (volatile! 1)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc number + 1 #2: (volatile! 0) -> (volatile! 1)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc or -> and #1: (or (chart/nearest-ancestor-state statechart invocation) statechart) -> (and (chart/nearest-ancestor-state statechart invocation) statechart)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc or -> and #1: (or (nil? content) (map? content)) -> (and (nil? content) (map? content))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc or -> and #1: (or explicit-id? idlocation) -> (and explicit-id? idlocation)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc or -> and #1: (or idlocation id-location) -> (and idlocation id-location)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc or -> and #1: (or session-id (genid "session")) -> (and session-id (genid "session"))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc seq -> empty? #1: (seq children) -> (empty? children)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc some? -> nil? #1: (some? data) -> (nil? data)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc some? -> nil? #1: (some? parent-sid) -> (nil? parent-sid)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc true -> false #1: (assoc env ::sc/raw-result? true) -> (assoc env ::sc/raw-result? false)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc true -> false #1: (do (env/raise env (evts/new-event (cond-> {:name event-name :data data} id (ass -> (do (env/raise env (evts/new-event (cond-> {:name event-name :data data} id (ass
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc true -> false #1: (let [e (ex-info "Cannot send to the parent: this session was not invoked by ano -> (let [e (ex-info "Cannot send to the parent: this session was not invoked by ano
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc true -> false #1: (volatile! true) -> (volatile! false)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc true -> false #1: (vreset! macrostep-done? true) -> (vreset! macrostep-done? false)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc true -> false #2: (assoc env ::sc/raw-result? true) -> (assoc env ::sc/raw-result? false)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc true -> false #3: (assoc env ::sc/raw-result? true) -> (assoc env ::sc/raw-result? false)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc true -> false #4: (assoc env ::sc/raw-result? true) -> (assoc env ::sc/raw-result? false)
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc true -> false #5: (assoc env ::sc/raw-result? true) -> (assoc env ::sc/raw-result? false)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc true? -> false? #1: (true? auto-forward?) -> (false? auto-forward?)
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc when -> when-not #1: (when (> (count dm-eles) 1) (log/warn "Too many data elements on" state)) -> (when-not (> (count dm-eles) 1) (log/warn "Too many data elements on" state))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc when -> when-not #1: (when (and (= :late (:binding statechart)) (not (contains? (::sc/initialized-sta -> (when-not (and (= :late (:binding statechart)) (not (contains? (::sc/initialized
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc when -> when-not #1: (when (and (chart/parallel-state? statechart grandparent) (every? (fn [s] (in-fi -> (when-not (and (chart/parallel-state? statechart grandparent) (every? (fn [s] (i
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc when -> when-not #1: (when (log/spy :debug "event from invocation?" (= invokeid id)) (finalize! env i -> (when-not (log/spy :debug "event from invocation?" (= invokeid id)) (finalize! e
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc when -> when-not #1: (when (seq children) (vswap! default-history-content assoc parent children)) -> (when-not (seq children) (vswap! default-history-content assoc parent children))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc when -> when-not #1: (when (vector? ops) (sp/update! data-model env {:ops (log/spy :debug ops)})) -> (when-not (vector? ops) (sp/update! data-model env {:ops (log/spy :debug ops)}))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc when -> when-not #1: (when idlocation (sp/update! data-model env {:ops [(ops/assign idlocation id)]}) -> (when-not idlocation (sp/update! data-model env {:ops [(ops/assign idlocation id
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc when -> when-not #1: (when idlocation (sp/update! data-model env {:ops [(ops/assign idlocation invoke -> (when-not idlocation (sp/update! data-model env {:ops [(ops/assign idlocation in
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc when -> when-not #1: (when script (execute! env script)) -> (when-not script (execute! env script))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc when -> when-not #1: (when strict? (throw e)) -> (when-not strict? (throw e))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc when -> when-not #2: (when (::sc/errors-abort-siblings? env) (throw e)) -> (when-not (::sc/errors-abort-siblings? env) (throw e))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc when -> when-not #2: (when strict? (throw e)) -> (when-not strict? (throw e))
 src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc when -> when-not #3: (when (::sc/errors-abort-siblings? env) (throw e)) -> (when-not (::sc/errors-abort-siblings? env) (throw e))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc when-not -> when #1: (when-not constant-type? (vswap! vwmem assoc-in [::sc/invocation-types id] type) -> (when constant-type? (vswap! vwmem assoc-in [::sc/invocation-types id] type))
-src/main/com/fulcrologic/statecharts/algorithms/v20150901_impl.cljc when-not -> when #2: (when-not aborted? (recur (next remaining))) -> (when aborted? (recur (next remaining)))
-src/main/com/fulcrologic/statecharts/chart.cljc > -> >= #1: (> (count tids) 1) -> (>= (count tids) 1)
-src/main/com/fulcrologic/statecharts/chart.cljc and -> or #1: (and (atomic-state? chart element-or-id) (> (count tids) 1) (every? #(nil? (:eve -> (or (atomic-state? chart element-or-id) (> (count tids) 1) (every? #(nil? (:even
 src/main/com/fulcrologic/statecharts/chart.cljc and -> or #1: (and initial (some :initial? states)) -> (or initial (some :initial? states))
 src/main/com/fulcrologic/statecharts/chart.cljc condition true #1: (if nodes (let [nodes (if (or (nil? parent) (= :ROOT parent-id) (= :state (:node -> (if true (let [nodes (if (or (nil? parent) (= :ROOT parent-id) (= :state (:node-
 src/main/com/fulcrologic/statecharts/chart.cljc condition true #1: (when (and initial (some :initial? states)) (log/warn "You specified BOTH an :in -> (when true (log/warn "You specified BOTH an :initial attribute and state in elem
@@ -474,10 +231,8 @@ src/main/com/fulcrologic/statecharts/chart.cljc drop assoc #1: (assoc hn :msgs [
 src/main/com/fulcrologic/statecharts/chart.cljc drop conj #1: (conj (into [] (comp (filter #(or (= :ROOT %) (compound-state? chart %))) (map ( -> (into [] (comp (filter #(or (= :ROOT %) (compound-state? chart %))) (map (partia
 src/main/com/fulcrologic/statecharts/chart.cljc drop vec #1: (vec (keep (fn [id] (when (ids id) id)) ordered-ids)) -> (keep (fn [id] (when (ids id) id)) ordered-ids)
 src/main/com/fulcrologic/statecharts/chart.cljc drop vec #1: (vec children) -> children
-src/main/com/fulcrologic/statecharts/chart.cljc every? -> not-any? #1: (every? #(nil? (:event (element chart %))) tids) -> (not-any? #(nil? (:event (element chart %))) tids)
 src/main/com/fulcrologic/statecharts/chart.cljc first -> last #1: (first transitions) -> (last transitions)
 src/main/com/fulcrologic/statecharts/chart.cljc nil? -> some? #1: (nil? p) -> (some? p)
-src/main/com/fulcrologic/statecharts/chart.cljc number + 1 #1: (> (count tids) 1) -> (> (count tids) 2)
 src/main/com/fulcrologic/statecharts/chart.cljc or -> and #1: (or (some? event) (some? cond)) -> (and (some? event) (some? cond))
 src/main/com/fulcrologic/statecharts/chart.cljc or -> and #1: (or binding :early) -> (and binding :early)
 src/main/com/fulcrologic/statecharts/chart.cljc or -> and #1: (or initial? initial) -> (and initial? initial)
@@ -495,19 +250,12 @@ src/main/com/fulcrologic/statecharts/data_model/working_memory_data_model.cljc c
 src/main/com/fulcrologic/statecharts/data_model/working_memory_data_model.cljc condition true #2: (when-not (map? args) (log/error "You forgot to wrap your operations in a map!"  -> (when-not true (log/error "You forgot to wrap your operations in a map!" args))
 src/main/com/fulcrologic/statecharts/data_model/working_memory_data_model.cljc drop call #1: (update! [provider {::sc/keys [statechart vwmem] :as env} {:keys [ops] :as args} -> nil
 src/main/com/fulcrologic/statecharts/data_model/working_memory_data_model.cljc drop call #2: (update! [provider {::sc/keys [statechart vwmem] :as env} {:keys [ops] :as args} -> nil
-src/main/com/fulcrologic/statecharts/data_model/working_memory_data_model.cljc drop dissoc #1: (dissoc M path) -> M
 src/main/com/fulcrologic/statecharts/data_model/working_memory_data_model.cljc drop update #1: (update M context-id dissoc path) -> M
 src/main/com/fulcrologic/statecharts/data_model/working_memory_data_model.cljc first -> last #1: (first ks) -> (last ks)
 src/main/com/fulcrologic/statecharts/data_model/working_memory_data_model.cljc first -> last #4: (first path) -> (last path)
 src/main/com/fulcrologic/statecharts/data_model/working_memory_data_model.cljc when-not -> when #1: (when-not (map? args) (log/error "You forgot to wrap your operations in a map!"  -> (when (map? args) (log/error "You forgot to wrap your operations in a map!" args
 src/main/com/fulcrologic/statecharts/data_model/working_memory_data_model.cljc when-not -> when #2: (when-not (map? args) (log/error "You forgot to wrap your operations in a map!"  -> (when (map? args) (log/error "You forgot to wrap your operations in a map!" args
 src/main/com/fulcrologic/statecharts/environment.cljc and -> or #1: (and (string? target) (str/starts-with? target "#_")) -> (or (string? target) (str/starts-with? target "#_"))
-src/main/com/fulcrologic/statecharts/environment.cljc condition true #1: (if (nil? data) {} data) -> (if true {} data)
-src/main/com/fulcrologic/statecharts/environment.cljc drop assoc #1: (assoc (evts/new-event event) :type :internal) -> (evts/new-event event)
-src/main/com/fulcrologic/statecharts/environment.cljc drop call #1: (sp/discard-delayed-events! event-queue env (session-id env)) -> nil
-src/main/com/fulcrologic/statecharts/environment.cljc drop call #1: (sp/update! data-model env {:ops [(apply ops/delete ks)]}) -> nil
-src/main/com/fulcrologic/statecharts/environment.cljc if -> if-not #1: (if (nil? data) {} data) -> (if-not (nil? data) {} data)
-src/main/com/fulcrologic/statecharts/environment.cljc nil? -> some? #1: (nil? data) -> (some? data)
 src/main/com/fulcrologic/statecharts/event_queue/async_event_loop.cljc condition true #1: (if @running? (recur) (log/debug "Async event loop ended")) -> (if true (recur) (log/debug "Async event loop ended"))
 src/main/com/fulcrologic/statecharts/event_queue/async_event_loop.cljc condition true #1: (if @running? (recur) (log/debug "Serialized async event loop ended")) -> (if true (recur) (log/debug "Serialized async event loop ended"))
 src/main/com/fulcrologic/statecharts/event_queue/async_event_loop.cljc condition true #1: (when (p/promise? result) (reset! pending-result result)) -> (when true (reset! pending-result result))
@@ -565,64 +313,30 @@ src/main/com/fulcrologic/statecharts/event_queue/event_processing.cljc condition
 src/main/com/fulcrologic/statecharts/event_queue/event_processing.cljc condition true #2: (if-not target (log/warn "Event did not have a session target. This queue only s -> (if-not true (log/warn "Event did not have a session target. This queue only sup
 src/main/com/fulcrologic/statecharts/event_queue/manually_polled_queue.cljc < -> <= #1: (< now (::delivery-time (meta event))) -> (<= now (::delivery-time (meta event)))
 src/main/com/fulcrologic/statecharts/event_queue/manually_polled_queue.cljc <= -> < #1: (<= (::delivery-time (meta evt)) cutoff) -> (< (::delivery-time (meta evt)) cutoff)
-src/main/com/fulcrologic/statecharts/event_queue/manually_polled_queue.cljc = -> not= #2: (= session-id (sender event)) -> (not= session-id (sender event))
-src/main/com/fulcrologic/statecharts/event_queue/manually_polled_queue.cljc and -> or #1: (and (string? type) (str/starts-with? (str/lower-case type) "http://www.w3.org/t -> (or (string? type) (str/starts-with? (str/lower-case type) "http://www.w3.org/tr
 src/main/com/fulcrologic/statecharts/event_queue/manually_polled_queue.cljc drop call #1: (cancel! [_ _env session-id send-id] (when (some? send-id) (remove-events! sessi -> nil
 src/main/com/fulcrologic/statecharts/event_queue/manually_polled_queue.cljc drop call #1: (discard-delayed-events! [_ _env session-id] (let [now (now-ms)] (remove-events! -> nil
 src/main/com/fulcrologic/statecharts/event_queue/manually_polled_queue.cljc drop call #1: (receive-events! [this env handler {:keys [session-id] ::keys [session-busy?] :a -> nil
 src/main/com/fulcrologic/statecharts/event_queue/manually_polled_queue.cljc drop call #1: (receive-events! [this env handler] ;; Run the events whose delivery time is bef -> nil
-src/main/com/fulcrologic/statecharts/event_queue/manually_polled_queue.cljc drop call #1: (remove-events! session-queues (fn [event] (and (= session-id (sender event)) (< -> nil
 src/main/com/fulcrologic/statecharts/event_queue/manually_polled_queue.cljc drop call #1: (send! [_ _env {:keys [event data type target source-session-id send-id invoke-i -> nil
-src/main/com/fulcrologic/statecharts/event_queue/manually_polled_queue.cljc or -> and #1: (or origin source-session-id) -> (and origin source-session-id)
 src/main/com/fulcrologic/statecharts/event_queue/manually_polled_queue.cljc or -> and #1: (or origintype type ::sc/chart) -> (and origintype type ::sc/chart)
 src/main/com/fulcrologic/statecharts/event_queue/manually_polled_queue.cljc or -> and #1: (or type ::sc/chart) -> (and type ::sc/chart)
-src/main/com/fulcrologic/statecharts/event_queue/manually_polled_queue.cljc or -> and #2: (or origin source-session-id) -> (and origin source-session-id)
 src/main/com/fulcrologic/statecharts/event_queue/manually_polled_queue.cljc true -> false #1: (cond-> {:name event :type (or type ::sc/chart) :target target :data (if (nil? d -> (cond-> {:name event :type (or type ::sc/chart) :target target :data (if (nil? d
-src/main/com/fulcrologic/statecharts/event_queue/manually_polled_queue.cljc true -> false #1: (let [target (or target source-session-id) now (now-ms) ;; "No delay" and a dela -> (let [target (or target source-session-id) now (now-ms) ;; "No delay" and a dela
 src/main/com/fulcrologic/statecharts/execution_model/lambda.cljc and -> or #1: (and (not (::sc/raw-result? env)) (vector? expr)) -> (or (not (::sc/raw-result? env)) (vector? expr))
-src/main/com/fulcrologic/statecharts/execution_model/lambda.cljc and -> or #1: (and (not (::sc/raw-result? env)) (vector? result)) -> (or (not (::sc/raw-result? env)) (vector? result))
 src/main/com/fulcrologic/statecharts/execution_model/lambda.cljc drop call #1: (run-expression! [_this env expr] (if (fn? expr) (let [data (sp/current-data dat -> nil
 src/main/com/fulcrologic/statecharts/execution_model/lambda.cljc drop call #1: (sp/update! data-model env {:ops expr}) -> nil
 src/main/com/fulcrologic/statecharts/execution_model/lambda.cljc drop not #2: (not (::sc/raw-result? env)) -> (::sc/raw-result? env)
-src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc < -> <= #1: (< i n) -> (<= i n)
-src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc and -> or #1: (and (not (::sc/raw-result? env)) (vector? expr)) -> (or (not (::sc/raw-result? env)) (vector? expr))
-src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc and -> or #1: (and (not (::sc/raw-result? env)) (vector? result)) -> (or (not (::sc/raw-result? env)) (vector? result))
-src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc condition true #1: (if (::sc/async? op) ;; Flush sync batch, then chain the async op (let [flush-an -> (if true ;; Flush sync batch, then chain the async op (let [flush-and-async (fn 
-src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc condition true #1: (if (< i n) (let [op (nth ops i)] (if (::sc/async? op) ;; Flush sync batch, then -> (if true (let [op (nth ops i)] (if (::sc/async? op) ;; Flush sync batch, then ch
-src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc condition true #1: (if (fn? expr) (let [data (sp/current-data data-model env) raw-result (try (if e -> (if true (let [data (sp/current-data data-model env) raw-result (try (if explode
 src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc condition true #1: (if (p/promise? v) (p/then v f) (f v)) -> (if true (p/then v f) (f v))
 src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc condition true #1: (if (seq sync-batch) (let [flush (fn [_] (sp/update! data-model env {:ops sync-b -> (if true (let [flush (fn [_] (sp/update! data-model env {:ops sync-batch}))] (ma
 src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc condition true #1: (when (seq sync-batch) (sp/update! data-model env {:ops sync-batch})) -> (when true (sp/update! data-model env {:ops sync-batch}))
-src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc condition true #1: (when update? (log/trace "trying vector result as a data model update" expr) (sp -> (when true (log/trace "trying vector result as a data model update" expr) (sp/up
-src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc drop call #1: (run-async-op! env op) -> nil
 src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc drop call #1: (run-expression! [_this env expr] (if (fn? expr) (let [data (sp/current-data dat -> nil
-src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc drop call #1: (sp/update! data-model env {:ops expr}) -> nil
-src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc drop call #1: (sp/update! data-model env {:ops sync-batch}) -> nil
-src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc drop call #2: (sp/update! data-model env {:ops sync-batch}) -> nil
-src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc drop conj #1: (conj sync-batch op) -> sync-batch
-src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc drop not #2: (not (::sc/raw-result? env)) -> (::sc/raw-result? env)
-src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc if -> if-not #1: (if (::sc/async? op) ;; Flush sync batch, then chain the async op (let [flush-an -> (if-not (::sc/async? op) ;; Flush sync batch, then chain the async op (let [flus
-src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc if -> if-not #1: (if (< i n) (let [op (nth ops i)] (if (::sc/async? op) ;; Flush sync batch, then -> (if-not (< i n) (let [op (nth ops i)] (if (::sc/async? op) ;; Flush sync batch, 
-src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc if -> if-not #1: (if (p/promise? v) (p/then v f) (f v)) -> (if-not (p/promise? v) (p/then v f) (f v))
-src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc if -> if-not #1: (if (seq sync-batch) (let [flush (fn [_] (sp/update! data-model env {:ops sync-b -> (if-not (seq sync-batch) (let [flush (fn [_] (sp/update! data-model env {:ops sy
-src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc inc -> dec #1: (inc i) -> (dec i)
-src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc inc -> dec #2: (inc i) -> (dec i)
-src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc number + 1 #1: [i 0 sync-batch [] chain nil] -> [i 1 sync-batch [] chain nil]
-src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc seq -> empty? #1: (seq sync-batch) -> (empty? sync-batch)
-src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc seq -> empty? #2: (seq sync-batch) -> (empty? sync-batch)
-src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc when -> when-not #1: (when (seq sync-batch) (sp/update! data-model env {:ops sync-batch})) -> (when-not (seq sync-batch) (sp/update! data-model env {:ops sync-batch}))
-src/main/com/fulcrologic/statecharts/execution_model/lambda_async.cljc when -> when-not #1: (when update? (log/trace "trying vector result as a data model update" expr) (sp -> (when-not update? (log/trace "trying vector result as a data model update" expr)
 src/main/com/fulcrologic/statecharts/invocation/multiplex_processor.cljc condition true #1: (if (false? v) (handle-fail sid) true) -> (if true (handle-fail sid) true)
 src/main/com/fulcrologic/statecharts/invocation/multiplex_processor.cljc condition true #1: (when (namespace mux-id) "_") -> (when true "_")
 src/main/com/fulcrologic/statecharts/invocation/multiplex_processor.cljc condition true #1: (when event-queue (sp/send! event-queue env {:target grandparent :type ::sc/char -> (when true (sp/send! event-queue env {:target grandparent :type ::sc/chart :sour
 src/main/com/fulcrologic/statecharts/invocation/multiplex_processor.cljc condition true #1: (when event-queue (sp/send! event-queue env {:target invokeid :type ::sc/chart : -> (when true (sp/send! event-queue env {:target invokeid :type ::sc/chart :source-
-src/main/com/fulcrologic/statecharts/invocation/multiplex_processor.cljc condition true #1: (when stchart-proc (sp/stop-invocation! stchart-proc env {:invokeid invokeid :ty -> (when true (sp/stop-invocation! stchart-proc env {:invokeid invokeid :type ::sc/
 src/main/com/fulcrologic/statecharts/invocation/multiplex_processor.cljc condition true #1: (when underlying (mapv (fn [sid] (sp/stop-invocation! underlying env {:invokeid  -> (when true (mapv (fn [sid] (sp/stop-invocation! underlying env {:invokeid sid :t
-src/main/com/fulcrologic/statecharts/invocation/multiplex_processor.cljc drop call #1: (error! sid (str "child start threw: " #?(:clj (.getMessage e) :cljs (.-message  -> nil
 src/main/com/fulcrologic/statecharts/invocation/multiplex_processor.cljc drop call #1: (forward-event! [_ env {:keys [invokeid event]}] (let [{:keys [children child-ty -> nil
 src/main/com/fulcrologic/statecharts/invocation/multiplex_processor.cljc drop call #1: (start-invocation! [_ env {:keys [invokeid params]}] (let [config (get params mo -> nil
 src/main/com/fulcrologic/statecharts/invocation/multiplex_processor.cljc drop call #1: (stop-invocation! [_ env {:keys [invokeid]}] (let [{:keys [children child-type]} -> nil
-src/main/com/fulcrologic/statecharts/invocation/multiplex_processor.cljc drop call #1: (synth-done! sid) -> nil
 src/main/com/fulcrologic/statecharts/invocation/multiplex_processor.cljc drop vec #1: (vec (for [i (range n)] (let [sid (child-invokeid invokeid i) ;; cp-fn returns t -> (for [i (range n)] (let [sid (child-invokeid invokeid i) ;; cp-fn returns the fu
 src/main/com/fulcrologic/statecharts/invocation/multiplex_processor.cljc false? -> true? #1: (false? v) -> (true? v)
 src/main/com/fulcrologic/statecharts/invocation/multiplex_processor.cljc first -> last #1: (first (filter #(sp/supports-invocation-type? % type) (::sc/invocation-processor -> (last (filter #(sp/supports-invocation-type? % type) (::sc/invocation-processors
@@ -644,15 +358,8 @@ src/main/com/fulcrologic/statecharts/invocation/multiplex_processor.cljc when ->
 src/main/com/fulcrologic/statecharts/invocation/statechart.cljc and -> or #1: (and event-queue (not (other-owner env child-session-id))) -> (or event-queue (not (other-owner env child-session-id)))
 src/main/com/fulcrologic/statecharts/invocation/statechart.cljc condition true #1: (when (and event-queue (not (other-owner env child-session-id))) (log/debug "sen -> (when true (log/debug "sending event on event queue to" child-session-id) (sp/se
 src/main/com/fulcrologic/statecharts/invocation/statechart.cljc condition true #1: (when statechart (other-owner env child-session-id)) -> (when true (other-owner env child-session-id))
-src/main/com/fulcrologic/statecharts/invocation/statechart.cljc drop call #1: (fail! "Could not invoke child chart. Its invoke id is in use by another session -> nil
 src/main/com/fulcrologic/statecharts/invocation/statechart.cljc drop call #1: (forward-event! [this {::sc/keys [event-queue] :as env} {:keys [type invokeid ev -> nil
-src/main/com/fulcrologic/statecharts/invocation/statechart.cljc drop call #1: (sp/exit! processor env wmem true) -> nil
 src/main/com/fulcrologic/statecharts/invocation/statechart.cljc drop call #1: (start-invocation! [this {::sc/keys [event-queue processor statechart-registry w -> nil
 src/main/com/fulcrologic/statecharts/invocation/statechart.cljc drop call #1: (stop-invocation! [this {::sc/keys [event-queue processor working-memory-store]  -> nil
-src/main/com/fulcrologic/statecharts/invocation/statechart.cljc drop not #1: (not (false? (::sc/running? wmem))) -> (false? (::sc/running? wmem))
-src/main/com/fulcrologic/statecharts/invocation/statechart.cljc false? -> true? #1: (false? (::sc/running? wmem)) -> (true? (::sc/running? wmem))
 src/main/com/fulcrologic/statecharts/invocation/statechart.cljc or -> and #1: (or type ::sc/chart) -> (and type ::sc/chart)
-src/main/com/fulcrologic/statecharts/invocation/statechart.cljc some? -> nil? #1: (some? owner) -> (nil? owner)
-src/main/com/fulcrologic/statecharts/invocation/statechart.cljc some? -> nil? #1: (some? wmem) -> (nil? wmem)
 src/main/com/fulcrologic/statecharts/invocation/statechart.cljc true -> false #1: (sp/exit! processor env wmem true) -> (sp/exit! processor env wmem false)
-src/main/com/fulcrologic/statecharts/invocation/statechart.cljc when -> when-not #1: (when statechart (other-owner env child-session-id)) -> (when-not statechart (other-owner env child-session-id))

@@ -24,7 +24,10 @@
     [com.fulcrologic.statecharts.simple-async :as simple-async]
     [com.fulcrologic.statecharts.util :refer [new-uuid now-ms]]
     [fulcro-spec.core]
-    [promesa.core :as p]))
+    ;; On CLJ, the library's promise ns: promesa when it is on the classpath (the JVM), its native
+    ;; promises otherwise (babashka), so the IRP tests also run under babashka.
+    #?(:clj  [com.fulcrologic.statecharts.promise :as p]
+       :cljs [promesa.core :as p])))
 
 ;; -----------------------------------------------------------------------------
 ;; Promise plumbing: block on CLJ, chain on CLJS
@@ -192,13 +195,19 @@
   (fn [env data]
     (p/resolved (orig env data))))
 
+(defn- delay-ms
+  "Returns a promise that resolves to nil after `ms`."
+  [ms]
+  #?(:clj  (p/create (fn [resolve _] (future (Thread/sleep (long ms)) (resolve nil))))
+     :cljs (p/delay ms)))
+
 (defn- wrap-fn-deferred
   "Wrap a `(fn [env data])` so it returns a promise that resolves only after a timer
    tick. Forces the algorithm down its true async branches (catches latent
    dropped-promise bugs that resolved-only tests miss)."
   [orig]
   (fn [env data]
-    (-> (p/delay 1)
+    (-> (delay-ms 1)
       (p/then (fn [_] (orig env data))))))
 
 (defn- promise-walk
@@ -312,10 +321,10 @@
                        (recur more (conj rewritten value-sym arrow expected) (conj actuals [value-sym actual])))))]
        `(cljs.test/async ~done
           (-> (resolve-all [~@(map (fn [[_ actual]] `(fn [] ~actual)) actuals)])
-            (p/then (fn [[~@(map first actuals)]]
+            (promesa.core/then (fn [[~@(map first actuals)]]
                       (fulcro-spec.core/assertions ~@rewritten)
                       (~done)))
-            (p/catch (fn [e#]
+            (promesa.core/catch (fn [e#]
                        (cljs.test/do-report {:type     :error
                                              :message  "async-specification: evaluating an actual value threw"
                                              :expected nil
