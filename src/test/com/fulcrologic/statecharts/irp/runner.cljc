@@ -83,10 +83,12 @@
        :cljs (set! util/now-ms skewed))
     real))
 
-(defn- next-due-ms
-  "The earliest time at which any event on `event-queue` is due, or nil when the queue is empty."
+(defn next-due-ms
+  "The earliest time at which any event on `event-queue` is due, or nil when the queue is empty or is not a
+   manually polled queue. Then the runner waits in real time. A harness whose event queue is something else (a
+   database, say) can replace this var, with `alter-var-root`, by one that reads its queue."
   [event-queue]
-  (some->> @(:session-queues event-queue) vals (apply concat)
+  (some->> (:session-queues event-queue) deref vals (apply concat)
     (keep (comp ::mpq/delivery-time meta)) seq (apply min)))
 
 (defn- skip-to-next-due!
