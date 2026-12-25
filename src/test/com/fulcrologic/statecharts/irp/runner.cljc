@@ -22,7 +22,8 @@
     [com.fulcrologic.statecharts.protocols :as sp]
     [com.fulcrologic.statecharts.simple :as simple]
     [com.fulcrologic.statecharts.simple-async :as simple-async]
-    [com.fulcrologic.statecharts.util :refer [new-uuid now-ms]]
+    [com.fulcrologic.statecharts.event-queue.manually-polled-queue :as mpq]
+    [com.fulcrologic.statecharts.util :as util :refer [new-uuid]]
     [fulcro-spec.core]
     ;; On CLJ, the library's promise ns: promesa when it is on the classpath (the JVM), its native
     ;; promises otherwise (babashka), so the IRP tests also run under babashka.
@@ -64,6 +65,39 @@
                             (p/then #(conj values %))))))
     (p/resolved [])
     thunks))
+
+;; -----------------------------------------------------------------------------
+;; Virtual clock
+;; -----------------------------------------------------------------------------
+
+;; Delayed sends are due at `util/now-ms` + delay. Waiting for them in real time made the tests that use them most of
+;; the suite's run time (IRP 208 and 210 took 6 s each). The runner instead adds `skew-ms` to `util/now-ms`, and moves
+;; it forward to the next queued event when nothing else is ready. Events still arrive in order of their due times.
+(defonce ^:private skew-ms (atom 0))
+
+(defonce ^:private real-now-ms
+  ;; The clock before the skew: the runner's deadlines are in real time.
+  (let [real util/now-ms
+        skewed (fn [] (+ (real) @skew-ms))]
+    #?(:clj  (alter-var-root #'util/now-ms (constantly skewed))
+       :cljs (set! util/now-ms skewed))
+    real))
+
+(defn next-due-ms
+  "The earliest time at which any event on `event-queue` is due, or nil when the queue is empty or is not a
+   manually polled queue. Then the runner waits in real time. A harness whose event queue is something else (a
+   database, say) can replace this var, with `alter-var-root`, by one that reads its queue."
+  [event-queue]
+  (some->> (:session-queues event-queue) deref vals (apply concat)
+    (keep (comp ::mpq/delivery-time meta)) seq (apply min)))
+
+(defn- skip-to-next-due!
+  "Moves the clock forward to the next event on `event-queue` that is not yet due. Returns true if it moved."
+  [event-queue]
+  (let [due (next-due-ms event-queue) now (util/now-ms)]
+    (when (and due (> due now))
+      (swap! skew-ms + (- due now))
+      true)))
 
 ;; -----------------------------------------------------------------------------
 ;; Running a chart
@@ -126,6 +160,7 @@
      :step!  step!
      :poll!  (fn [] (run-each (ready-events eq env sid) step!))
      :done?  (fn [] (or (contains? @seen :pass) (contains? @seen :fail)))
+     :queue  eq
      :result (fn [] (assoc (load! env sid) ::reached-finals @seen))}))
 
 (defn- run*
@@ -142,13 +177,17 @@
   "Like `run*`, but each poll keeps delivering events (including delayed ones) until the chart enters `:pass` or
    `:fail`, or `timeout-ms` elapses."
   [strict-env-fn register-fn chart events timeout-ms]
-  (let [{:keys [start! step! poll! done? result]} (session-runner strict-env-fn register-fn chart)
+  (let [{:keys [start! step! poll! done? result queue]} (session-runner strict-env-fn register-fn chart)
         poll-until-done! (fn poll-until-done! [deadline]
                            (then* (poll!)
                              (fn [_]
-                               (when (and (not (done?)) (< (now-ms) deadline))
-                                 (sleep 20 #(poll-until-done! deadline))))))
-        poll-with-delays! (fn [] (poll-until-done! (+ (now-ms) timeout-ms)))]
+                               (when (and (not (done?)) (< (real-now-ms) deadline))
+                                 ;; Nothing ready: skip to the next delayed event, or wait for other work (an
+                                 ;; event due for a session this runner does not poll, a promise) in real time.
+                                 (if (skip-to-next-due! queue)
+                                   (poll-until-done! deadline)
+                                   (sleep 20 #(poll-until-done! deadline)))))))
+        poll-with-delays! (fn [] (poll-until-done! (+ (real-now-ms) timeout-ms)))]
     (-> (start!)
       (then* (fn [_] (poll-with-delays!)))
       (then* (fn [_] (run-each events (fn [e] (then* (step! (->event e)) (fn [_] (poll-with-delays!)))))))
