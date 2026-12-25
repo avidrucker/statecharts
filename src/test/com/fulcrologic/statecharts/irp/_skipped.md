@@ -10,7 +10,6 @@ Tests 152 and 156 have been ported as real failing tests; see `_library_issues.m
 - 216 — Requires `<invoke srcexpr>` to load an external SCXML file at runtime. This library uses Clojure data, not XML; URL-based chart loading is out of scope. https://www.w3.org/Voice/2013/scxml-irp/216/test216.txml
 - 189 — `<send target="#_internal">` routes to internal queue. Library lacks this special case. https://www.w3.org/Voice/2013/scxml-irp/189/test189.txml
 - 277 — Illegal `<data>` expression leaves var unbound (ECMAScript-specific error semantics; lambda execution model n/a). https://www.w3.org/Voice/2013/scxml-irp/277/test277.txml
-- 280 — Late binding (`binding="late"`); this library uses early binding only. https://www.w3.org/Voice/2013/scxml-irp/280/test280.txml
 - 286 — Assignment to undeclared var raises error.execution; flat data model has no declared/undeclared distinction. https://www.w3.org/Voice/2013/scxml-irp/286/test286.txml
 - 298 — donedata `<param>` referencing invalid location raises error.execution; flat data model has no declared/undeclared distinction. https://www.w3.org/Voice/2013/scxml-irp/298/test298.txml
 - 302 — Top-level `<script>` runs at load time; this library has no top-level load-time script pathway. https://www.w3.org/Voice/2013/scxml-irp/302/test302.txml
